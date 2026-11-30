@@ -1,0 +1,9 @@
+node_modules/
+eval/out/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+keys.env
+daemon-*.json

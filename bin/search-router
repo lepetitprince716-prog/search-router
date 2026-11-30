@@ -1,0 +1,31 @@
+#!/bin/sh
+# Launcher: runs the CLI from source. It finds the repository from its own location (a symlink to it is followed), so
+# it can be linked into any directory on PATH.
+
+# Where this file really is, through any chain of symlinks. `CDPATH=` keeps `cd` from printing the directory it found.
+self=$0
+while [ -L "$self" ]; do
+  dir=$(CDPATH= cd -- "$(dirname "$self")" && pwd -P)
+  link=$(readlink "$self")
+  case $link in
+    /*) self=$link ;;
+    *) self=$dir/$link ;;
+  esac
+done
+root=$(CDPATH= cd -- "$(dirname "$self")/.." && pwd -P) || exit 1
+
+bun=$(command -v bun 2>/dev/null)
+if [ -z "$bun" ]; then
+  for candidate in /opt/homebrew/bin/bun "$HOME/.bun/bin/bun"; do
+    if [ -x "$candidate" ]; then
+      bun=$candidate
+      break
+    fi
+  done
+fi
+if [ -z "$bun" ]; then
+  echo "search-router: bun was not found on PATH, in /opt/homebrew/bin or in \$HOME/.bun/bin" >&2
+  exit 127
+fi
+
+exec "$bun" run "$root/src/cli.ts" "$@"

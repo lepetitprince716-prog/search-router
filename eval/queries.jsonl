@@ -1,0 +1,20 @@
+{"id": "docs-1", "kind": "docs", "query": "bun sqlite prepared statement example"}
+{"id": "docs-2", "kind": "docs", "query": "python asyncio timeout context manager usage"}
+{"id": "docs-3", "kind": "docs", "query": "tailwind css grid-template-columns documentation"}
+{"id": "code-1", "kind": "code", "query": "open source rust crate for parsing toml"}
+{"id": "code-2", "kind": "code", "query": "github go library for hedged http requests"}
+{"id": "paper-1", "kind": "paper", "query": "on calibration of modern neural networks paper"}
+{"id": "paper-2", "kind": "paper", "query": "retrieval augmented generation survey paper"}
+{"id": "paper-3", "kind": "paper", "query": "arxiv few-step diffusion model distillation"}
+{"id": "news-1", "kind": "news", "query": "latest sqlite release"}
+{"id": "news-2", "kind": "news", "query": "what was announced at the most recent WWDC keynote"}
+{"id": "discussion-1", "kind": "discussion", "query": "is htmx worth it hacker news opinions"}
+{"id": "discussion-2", "kind": "discussion", "query": "experience running bun in production"}
+{"id": "entity-1", "kind": "entity", "query": "who created the zig programming language"}
+{"id": "entity-2", "kind": "entity", "query": "Model Context Protocol specification current version"}
+{"id": "error-1", "kind": "error", "query": "\"ECONNRESET\" node fetch behind proxy"}
+{"id": "error-2", "kind": "error", "query": "error: linker `cc` not found rust"}
+{"id": "similar-1", "kind": "similar", "query": "alternatives to ripgrep"}
+{"id": "similar-2", "kind": "similar", "query": "tools similar to jq for yaml"}
+{"id": "other-1", "kind": "other", "query": "how do hedged requests reduce tail latency"}
+{"id": "chinese-1", "kind": "other", "query": "开源中文分词库对比"}
