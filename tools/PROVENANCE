@@ -1,0 +1,23 @@
+Files copied from the public agent-oversight repository. License: MIT, notice in
+LICENSE.agent-oversight.
+
+File                         Original path                    Commit        Blob                                      Copied      Changes
+check_integrity.py           tools/check_integrity.py         62165c66292c  c7980677834241ce4cf63ba6e08485b288932553  2026-12-08  none
+check_integrity_rules.json   tools/check_integrity_rules.json 62165c66292c  f9892b899642b657b74c2c1de6af867e5f7b1006  2026-12-08  two patterns added to the machinery class
+LICENSE.agent-oversight      LICENSE                          62165c66292c  824871a86db77e09ab98434e36d68d6a48df362b  2026-12-08  none
+
+The two patterns make this project's own check runner check machinery: any change to
+tools/check/ (its tests excepted) or to the check launcher needs a Check-change line,
+like a change to a hook or a CI workflow.
+
+Files copied from the public agent-genops repository. License: Apache-2.0, the same as this
+project's (LICENSE).
+
+File                 Original path              Commit        Blob                                      Copied      Changes
+privacy_scan.py      tools/privacy_scan.py      e121b823fb51  9b1b84b868f6343af251706dfa151ee97c51300c  2026-12-08  none
+privacy_rules.json   tools/privacy_rules.json   e121b823fb51  5db604c066cd698c4e71e7ef21a2b31f5e52e16f  2026-12-08  none
+secret_scan.sh       tools/secret_scan.sh       e121b823fb51  be19c625cbbd9c41e4f1a1b069ad57e1d1bed1c9  2026-12-08  none
+secret_scan.tmpl     tools/secret_scan.tmpl     e121b823fb51  8177cdcd405e0cb74120c31a0445ff9658e4b866  2026-12-08  none
+
+The hooks in .githooks/ run them as the agent-genops hooks do: the privacy scan on the staged
+change, the commit message and the history; the secret scan (Betterleaks) on the same.

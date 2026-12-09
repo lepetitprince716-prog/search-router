@@ -1,0 +1,35 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "context7-keyless",
+  "case": "no-documentation-found",
+  "input": "qzvxkjwq-zpmbrtlx-nosuchlibrary",
+  "keys": [],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://context7.com/api/v3/search?query=qzvxkjwq-zpmbrtlx-nosuchlibrary&type=json",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-remaining": "198"
+        },
+        "body": {
+          "json": {
+            "error": "no_documentation_found",
+            "message": "No documentation library matched the request. Check the library hint or name."
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "empty"
+  }
+}

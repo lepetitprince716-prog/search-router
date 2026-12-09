@@ -1,0 +1,117 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "tinyfish",
+  "case": "search",
+  "input": "sqlite wal mode",
+  "keys": [
+    "TINYFISH_API_KEY"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://api.search.tinyfish.ai?query=sqlite+wal+mode",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "x-ratelimit-limit": "30",
+          "x-ratelimit-remaining": "29",
+          "x-ratelimit-reset": "1796750160"
+        },
+        "body": {
+          "json": {
+            "query": "sqlite wal mode",
+            "results": [
+              {
+                "position": 1,
+                "site_name": "sqlite.org",
+                "snippet": "In WAL mode, changes to the database are detected using the wal-index and so the change counter is not needed. Hence, the change counter might not be incremented on each transaction in WAL mode.\n\na",
+                "title": "Database File Format",
+                "url": "https://sqlite.org/fileformat2.html"
+              },
+              {
+                "position": 2,
+                "site_name": "mohit-bhalla.medium.com",
+                "snippet": "Write-Ahead Logging (WAL) mode can be enabled, which allows concurrent reads and writes, reducing I/O overhead and improving responsiveness.",
+                "title": "Understanding WAL Mode in SQLite: Boosting Performance in SQL CRUD Operations for iOS - Medium",
+                "url": "https://mohit-bhalla.medium.com/understanding-wal-mode-in-sqlite-boosting-performance-in-sql-crud-operations-for-ios-5a8bd8be93d2"
+              },
+              {
+                "date": "2026-10-07T07:03:00Z",
+                "position": 3,
+                "site_name": "sqldocs.org",
+                "snippet": "pages aside and writes changes straight into the database file. In WAL mode, it does the reverse: changes are appended to a separate `-wal` file, and a checkpoint copies them into the database later.",
+                "title": "SQLite WAL Mode: How Write-Ahead Logging Works and When to Use It - SQL Docs",
+                "url": "https://sqldocs.org/sqlite-database/sqlite-write-ahead-logging"
+              },
+              {
+                "date": "Oct 12, 2026",
+                "position": 4,
+                "site_name": "blog.codercops.com",
+                "snippet": "SQLite WAL mode is a journal mode where changes are appended to a separate log file instead of being written into the database file directly.",
+                "title": "SQLite WAL Mode Explained: Settings for Production",
+                "url": "https://blog.codercops.com/blog/sqlite-wal-mode-explained-production-settings-2026"
+              },
+              {
+                "position": 5,
+                "site_name": "sqlite.org",
+                "snippet": "The Write-Ahead-Log or \"-wal\" File\nThe write-ahead log or \"wal\" file is a roll-forward journal that records transactions that have been committed but not yet applied to the main database. Details on",
+                "title": "WAL-mode File Format",
+                "url": "https://sqlite.org/walformat.html"
+              },
+              {
+                "position": 6,
+                "site_name": "sqlite.org",
+                "snippet": "[version 3.7.0](https://sqlite.org/releaselog/3_7_0.html) (2010-07-21), SQLite also supports \"[WAL mode](https://sqlite.org/wal.html)\". In WAL mode, changes are not written to the original",
+                "title": "Isolation In SQLite",
+                "url": "https://sqlite.org/isolation.html"
+              },
+              {
+                "position": 7,
+                "site_name": "sqlite.org",
+                "snippet": "SQLite database connection defaults to [journal_mode=DELETE](https://sqlite.org/pragma.html#pragma_journal_mode). To convert to WAL mode, use the following pragma:\n> ```\n> PRAGMA journal_mode=WAL;",
+                "title": "Write-Ahead Logging",
+                "url": "https://sqlite.org/wal.html"
+              },
+              {
+                "date": "Oct 6, 2026",
+                "position": 8,
+                "site_name": "dev.to",
+                "snippet": "In WAL mode, this file is never modified during an active write transaction. It is only updated during a separate process called checkpointing. ...",
+                "title": "How SQLite WAL Mode Actually Works: The 3 Files, Shared Memory, and Lock-Free Reads",
+                "url": "https://dev.to/syed_anzar/how-sqlite-wal-mode-actually-works-the-3-files-shared-memory-and-lock-free-reads-1j2l"
+              },
+              {
+                "position": 9,
+                "site_name": "til.simonwillison.net",
+                "snippet": "WAL is actually a property of the database file itself, not of the connection to that database. This means that turning on WAL is a thing you can do directly ...",
+                "title": "Enabling WAL mode for SQLite database files",
+                "url": "https://til.simonwillison.net/sqlite/enabling-wal-mode"
+              },
+              {
+                "date": "May 31, 2025",
+                "position": 10,
+                "site_name": "www.sqlite.org",
+                "snippet": "The document only describes locking for the older rollback-mode transaction mechanism. Locking for the newer write-ahead log or WAL mode is ...",
+                "title": "File Locking And Concurrency In SQLite Version 3",
+                "url": "https://www.sqlite.org/lockingv3.html"
+              }
+            ],
+            "total_results": 10,
+            "page": 0
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "hits",
+    "count": 5
+  }
+}

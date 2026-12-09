@@ -50,6 +50,29 @@ describe("kind", () => {
   test("an error pattern outranks a topic word", () => {
     expect(classify("github action TypeError cannot read properties", NOW).kind).toBe("error");
   });
+
+  test.each(["panic: index out of range", "panic: runtime error: index out of range", "not found: foo bar"])(
+    "%s is an error even with whitespace after the colon",
+    (query) => {
+      expect(classify(query, NOW).kind).toBe("error");
+    },
+  );
+});
+
+describe("E-prefixed errors and acronyms", () => {
+  test.each([
+    ["EMNLP 2024 papers on retrieval", "paper"],
+    ["EPUB reader library", "code"],
+    ["EBITDA margin explained", "other"],
+    ["EULA example", "other"],
+    ["ECMAScript specification", "other"],
+  ] as [string, Kind][])("%s is classified as %s and is not exact", (query, kind) => {
+    expect(classify(query, NOW)).toMatchObject({ kind, exact: false });
+  });
+
+  test.each(["ENOENT", "ECONNREFUSED", "EACCES", "EADDRINUSE", "EIO", "E2BIG", "E1234"])("%s is an exact error code", (code) => {
+    expect(classify(code, NOW)).toMatchObject({ kind: "error", exact: true });
+  });
 });
 
 describe("exact", () => {

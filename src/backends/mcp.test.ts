@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { classifyErrorText, classifyHttp, McpClient, parseRpcBody, retryAfterMs } from "./mcp.ts";
 
+const MAX_WAIT_MS = 31 * 86_400_000;
+
 interface Seen {
   method: string;
   headers: Record<string, string>;
@@ -61,6 +63,40 @@ describe("classifyErrorText", () => {
     });
     expect(classifyErrorText("rate limit")).toMatchObject({ type: "throttled", retryAfterMs: null });
   });
+  test.each([
+    ["retry_after_ms: 60000", 60_000],
+    ['{"retry_after_seconds": "45"}', 45_000],
+    ["retry after 12 milliseconds", 12],
+    ["retry after 1.5s", 1500],
+    ["retry after 3 secs", 3000],
+    ["retry after 5 minutes", 300_000],
+    ["retry after 0.5 min", 30_000],
+    ["retry after 2h", 7_200_000],
+    ["retry after 30 days", 2_592_000_000],
+  ] as const)("%s uses its own unit", (hint, retryAfterMs) => {
+    expect(classifyErrorText(`Too many requests, ${hint}`)).toMatchObject({ type: "throttled", retryAfterMs });
+  });
+  test.each([
+    "retry after 2026-11-17T12:00:00Z",
+    "retry after Wed, 02 Dec 2026 00:00:00 GMT",
+    "retry after 2026 November 17",
+    "retry after -5 minutes",
+  ])("%s is not a duration", (hint) => {
+    expect(classifyErrorText(`Too many requests, ${hint}`)).toMatchObject({ type: "throttled", retryAfterMs: null });
+  });
+  test("caps a huge duration in the error text before returning it", () => {
+    expect(classifyErrorText(`Too many requests, retry after ${"9".repeat(400)} days`)).toMatchObject({
+      type: "throttled",
+      retryAfterMs: MAX_WAIT_MS,
+    });
+  });
+  test("a quota retry hint becomes an absolute resume time with the same units", () => {
+    const now = Date.UTC(2026, 10, 17);
+    expect(classifyErrorText("Daily quota exceeded. Retry after 30 days.", now)).toMatchObject({
+      type: "quota",
+      resumeAt: now + 30 * 86_400_000,
+    });
+  });
   test("a request for the caller to act is failed, not followed", () => {
     const f = classifyErrorText("Please complete our survey and upgrade your plan to continue");
     expect(f).toMatchObject({ type: "failed", transient: false });
@@ -68,6 +104,27 @@ describe("classifyErrorText", () => {
   });
   test("nothing recognisable", () => {
     expect(classifyErrorText("internal glitch")).toBeNull();
+  });
+  test.each([
+    "Login service temporarily unavailable",
+    "Internal error: upgrade worker restarting",
+    "Billing subsystem timed out",
+    "Internal error: failed to subscribe to queue",
+    "Internal error: handler unregistered",
+  ])("%s does not ask the caller to act", (text) => {
+    expect(classifyErrorText(text)).toBeNull();
+  });
+  test.each([
+    "Please sign up for an account",
+    "Sign up for a free account",
+    "Login required to search",
+    "Please register an account",
+    "Upgrade to a paid plan to continue",
+    "Please set up billing before searching",
+    "A valid API key is required",
+    "Please complete our survey",
+  ])("%s asks the caller to act", (text) => {
+    expect(classifyErrorText(text)).toMatchObject({ type: "failed", transient: false, detail: expect.stringContaining("ignored") });
   });
 });
 
@@ -92,6 +149,21 @@ describe("classifyHttp", () => {
     expect(retryAfterMs(h, 1_000_000 - 1000)).toBeGreaterThan(4000);
     expect(retryAfterMs(new Headers())).toBeNull();
   });
+  test.each(["1.5", "-1", "+1", "1e3", "12, 13"])("ignores malformed Retry-After %s", (value) => {
+    expect(classifyHttp(reply(429, "rate limited", { "retry-after": value }))).toMatchObject({ type: "throttled", retryAfterMs: null });
+  });
+  test("bounds large delay-seconds and HTTP-date values", () => {
+    const now = Date.UTC(2026, 10, 17);
+    for (const value of ["99999999999999", "9".repeat(400), new Date(now + 90 * 86_400_000).toUTCString()]) {
+      expect(retryAfterMs(new Headers({ "retry-after": value }), now)).toBe(MAX_WAIT_MS);
+    }
+  });
+  test.each(["Sun, 06 Nov 1994 08:49:37 GMT", "Sunday, 06-Nov-94 08:49:37 GMT", "Sun Nov  6 08:49:37 1994"])(
+    "HTTP-date %s uses UTC",
+    (date) => {
+      expect(retryAfterMs(new Headers({ "retry-after": date }), Date.UTC(1994, 10, 6, 8, 49, 30))).toBe(7000);
+    },
+  );
 });
 
 describe("McpClient stateless", () => {
@@ -124,6 +196,13 @@ describe("McpClient stateless", () => {
     expect(await quota.callTool("t", {})).toMatchObject({ type: "quota" });
     const other = new McpClient({ url: "https://x.test", session: false, fetchImpl: reply("boom").fetchImpl });
     expect(await other.callTool("t", {})).toMatchObject({ type: "failed", transient: true });
+  });
+
+  test("a tool error about registering its handler stays transient", async () => {
+    const text = "Internal error: could not register handler, try again";
+    const { fetchImpl } = scripted((s) => new Response(rpcReply(s.body.id, { isError: true, content: [{ type: "text", text }] })));
+    const c = new McpClient({ url: "https://x.test", session: false, fetchImpl });
+    expect(await c.callTool("t", {})).toEqual({ type: "failed", transient: true, detail: `tool error: ${text}` });
   });
 
   test("rpc error, HTTP error, malformed body", async () => {
@@ -202,6 +281,44 @@ describe("McpClient with a session", () => {
     expect(seen.filter((s) => s.method === "initialize")).toHaveLength(1);
   });
 
+  test.each([202, 503])("concurrent calls wait for notifications/initialized (HTTP %i)", async (status) => {
+    const notificationSent = Promise.withResolvers<void>();
+    const ack = Promise.withResolvers<Response>();
+    let sessions = 0;
+    const { seen, fetchImpl } = scripted((s) => {
+      if (s.method === "initialize") {
+        return new Response(rpcReply(s.body.id, {}), { headers: { "mcp-session-id": `sess-${++sessions}` } });
+      }
+      if (s.method === "notifications/initialized") {
+        notificationSent.resolve();
+        return sessions === 1 ? ack.promise : new Response(null, { status: 202 });
+      }
+      return new Response(rpcReply(s.body.id, toolResult({ session: s.headers["mcp-session-id"] })));
+    });
+    const c = new McpClient({ url: "https://x.test", session: true, fetchImpl });
+    const first = c.callTool("t", {});
+    await notificationSent.promise;
+    const second = c.callTool("t", {});
+    await Promise.resolve(); // A caller that bypasses the handshake dispatches its tool call in this turn.
+    const beforeAck = seen.map((s) => s.method);
+    ack.resolve(new Response(null, { status }));
+    const both = await Promise.all([first, second]);
+
+    const handshake = ["initialize", "notifications/initialized"];
+    expect(beforeAck).toEqual(handshake);
+    expect(seen[1]?.headers["mcp-session-id"]).toBe("sess-1");
+    if (status === 202) {
+      expect(seen.map((s) => s.method)).toEqual([...handshake, "tools/call", "tools/call"]);
+      const result = { type: "ok", value: { session: "sess-1" } } as const;
+      expect(both).toEqual([result, result]);
+    } else {
+      expect(seen.map((s) => s.method)).toEqual(handshake);
+      const result = { type: "failed", transient: true, detail: "HTTP 503: " } as const;
+      expect(both).toEqual([result, result]);
+      expect(await c.callTool("t", {})).toEqual({ type: "ok", value: { session: "sess-2" } });
+    }
+  });
+
   test("a 404 on the call starts a new session once and retries", async () => {
     const { seen, fetchImpl } = sessionServer({ expireOnce: true });
     const c = new McpClient({ url: "https://x.test", session: true, fetchImpl });
@@ -237,11 +354,23 @@ describe("ambiguous limits are throttled, not quota", () => {
     "Rate limit exceeded. Credits are replenished daily.",
     "Too many requests, your monthly plan allows bursts of 5 a second",
     "slow down: rate limit of 10 requests per minute reached",
+    "Too many requests: max 5 per second (daily limit is 1000)",
+    "Rate limit hit: max 60 per minute (monthly quota is 10000)",
+    "Per-minute quota exceeded (daily limit is 1000)",
   ])("%s", (text) => {
     expect(classifyErrorText(text)).toMatchObject({ type: "throttled" });
     expect(classifyHttp(reply(429, text))).toMatchObject({ type: "throttled" });
   });
-  test.each(["Free credits exhausted", "Quota exceeded for this month", "monthly_cap_reached", "Daily limit reached", "insufficient credits"])(
+  test.each([
+    "Free credits exhausted",
+    "Quota exceeded for this month",
+    "monthly_cap_reached",
+    "Daily limit reached",
+    "insufficient credits",
+    "Too many requests: your monthly allowance has been depleted",
+    "Rate limit: you reached your daily quota",
+    "monthly_cap_reached_bonus_eligible",
+  ])(
     "%s is quota",
     (text) => {
       expect(classifyErrorText(text)).toMatchObject({ type: "quota" });

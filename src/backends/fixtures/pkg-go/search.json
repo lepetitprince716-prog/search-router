@@ -1,0 +1,138 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "pkg-go",
+  "case": "search",
+  "input": "golang http router",
+  "keys": [],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://pkg.go.dev/v1/search?q=golang+http+router&limit=10",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "json": {
+            "items": [
+              {
+                "packagePath": "github.com/husobee/vestigo",
+                "modulePath": "github.com/husobee/vestigo",
+                "version": "v1.1.1",
+                "synopsis": "Package vestigo implements a performant, stand-alone, HTTP compliant URL Router for go web applications.",
+                "importedByCounts": {
+                  "packages": 126,
+                  "modules": 98
+                }
+              },
+              {
+                "packagePath": "github.com/lovego/goa",
+                "modulePath": "github.com/lovego/goa",
+                "version": "v0.4.8",
+                "synopsis": "",
+                "importedByCounts": {
+                  "packages": 31,
+                  "modules": 7
+                }
+              },
+              {
+                "packagePath": "github.com/improbable-eng/go-httpwares",
+                "modulePath": "github.com/improbable-eng/go-httpwares",
+                "version": "v0.0.0-20200609095714-edc8019f93cc",
+                "synopsis": "`httpwares` is a collection of middlewares (server-side) and tripperwares (client-side) for vanilla Golang HTTP libs",
+                "importedByCounts": {
+                  "packages": 59,
+                  "modules": 12
+                }
+              },
+              {
+                "packagePath": "github.com/gookit/rux",
+                "modulePath": "github.com/gookit/rux",
+                "version": "v1.4.1",
+                "synopsis": "Package rux is a simple and fast request router for golang HTTP applications.",
+                "importedByCounts": {
+                  "packages": 17,
+                  "modules": 6
+                }
+              },
+              {
+                "packagePath": "github.com/celrenheit/lion",
+                "modulePath": "github.com/celrenheit/lion",
+                "version": "v0.0.0-20191115102631-69ee5db2c99e",
+                "synopsis": "Package lion is a fast HTTP router for building modern scalable modular REST APIs in Go.",
+                "importedByCounts": {
+                  "packages": 39,
+                  "modules": 15
+                }
+              },
+              {
+                "packagePath": "github.com/eudore/eudore",
+                "modulePath": "github.com/eudore/eudore",
+                "version": "v0.0.0-20251231124257-b1fe59412cb3",
+                "synopsis": "Package eudore golang http framework.",
+                "importedByCounts": {
+                  "packages": 13,
+                  "modules": 3
+                }
+              },
+              {
+                "packagePath": "github.com/gohf-http/gohf/v6",
+                "modulePath": "github.com/gohf-http/gohf/v6",
+                "version": "v6.0.0",
+                "synopsis": "",
+                "importedByCounts": {
+                  "packages": 11,
+                  "modules": 2
+                }
+              },
+              {
+                "packagePath": "github.com/gernest/alien",
+                "modulePath": "github.com/gernest/alien",
+                "version": "v0.1.0",
+                "synopsis": "Package alien is a lightweight http router from outer space.",
+                "importedByCounts": {
+                  "packages": 11,
+                  "modules": 13
+                }
+              },
+              {
+                "packagePath": "github.com/GuilhermeCaruso/bellt",
+                "modulePath": "github.com/GuilhermeCaruso/bellt",
+                "version": "v0.0.0-20220718182021-5d28019f583c",
+                "synopsis": "",
+                "importedByCounts": {
+                  "packages": 10,
+                  "modules": 9
+                }
+              },
+              {
+                "packagePath": "github.com/insionng/vodka",
+                "modulePath": "github.com/insionng/vodka",
+                "version": "v2.0.0+incompatible",
+                "synopsis": "Package vodka implements a fast and unfancy HTTP server framework for Go (Golang).",
+                "importedByCounts": {
+                  "packages": 14,
+                  "modules": 11
+                }
+              }
+            ],
+            "total": 275,
+            "nextPageToken": "[cursor]"
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "hits",
+    "count": 5
+  },
+  "note": "The page cursor value in the response was replaced with a stand-in; the adapter does not read it."
+}

@@ -76,7 +76,13 @@ async function probeSearch(entry: CatalogEntry, deps: ProbeDeps): Promise<ProbeR
   const answered = outcome.type === "hits" || outcome.type === "empty";
   // A paid backend bills only an answered call, as in a search.
   const cost = backend.budget.type === "paid" && !answered ? 0 : backend.costOf(request);
-  settleCall(deps.ledger, backend, { ts, backend: backend.id, outcome: outcome.type, latencyMs, cost, queryHash: hashQuery(query) }, null);
+  settleCall(
+    deps.ledger,
+    backend,
+    { ts, backend: backend.id, outcome: outcome.type, latencyMs, cost, queryHash: hashQuery(query) },
+    outcome,
+    { applyCooldown: false },
+  );
   switch (outcome.type) {
     case "hits":
       return { ok: true, detail: `${backend.id}: ${plural(outcome.hits.length, "result")} for "${query}" in ${latencyMs} ms` };
@@ -104,7 +110,8 @@ async function probeRead(entry: CatalogEntry, deps: ProbeDeps): Promise<ProbeRes
     deps.ledger,
     reader,
     { ts, backend: reader.id, outcome: outcome.type === "page" ? "hits" : outcome.type, latencyMs, cost: 1, queryHash: hashQuery(PROBE_URL) },
-    null,
+    outcome.type === "page" ? null : outcome,
+    { applyCooldown: false },
   );
   if (outcome.type === "page") return { ok: true, detail: `${reader.id}: read ${PROBE_URL} (${plural(outcome.page.text.length, "character")}) in ${latencyMs} ms` };
   return { ok: false, detail: `${reader.id}: ${failureDetail(outcome)} (${latencyMs} ms)` };

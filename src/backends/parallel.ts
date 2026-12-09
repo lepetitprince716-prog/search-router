@@ -12,7 +12,7 @@ import { makeHits, objectsIn, type RawHit } from "./hit.ts";
 import { fetchJson, warmConnection } from "./http.ts";
 import { McpClient } from "./mcp.ts";
 
-const URL = "https://search.parallel.ai/mcp";
+export const MCP_URL = "https://search.parallel.ai/mcp";
 const REST_ENDPOINT = "https://api.parallel.ai/v1/search";
 const MONTHLY_REQUESTS = 5000;
 
@@ -46,7 +46,7 @@ export function parseParallelResults(value: unknown, limit: number): RawHit[] | 
  */
 export function createParallel(
   keyOf: () => string | undefined = () => undefined,
-  client: McpClient = new McpClient({ url: URL, session: true }),
+  client: McpClient = new McpClient({ url: MCP_URL, session: true }),
   fetchImpl: typeof fetch = fetch,
 ): Backend {
   // Used by the free tier for rate limiting; stable for the life of this process.

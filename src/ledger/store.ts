@@ -19,6 +19,8 @@ export interface CallRow {
   latencyMs: number;
   cost: number;
   queryHash: string;
+  /** For `failed` only. Missing on rows written before this flag was recorded. */
+  transient?: boolean;
 }
 
 export interface Cooldown {
@@ -72,7 +74,7 @@ const OPEN_BUSY_MS = 3000;
  * a range, so what it reads does not grow with the ledger.
  */
 export const QUERIES = {
-  consecutive: "SELECT outcome FROM calls WHERE backend = ? AND outcome != 'aborted' ORDER BY ts DESC, rowid DESC LIMIT 10",
+  consecutive: "SELECT outcome, transient FROM calls WHERE backend = ? AND outcome != 'aborted' ORDER BY ts DESC, rowid DESC LIMIT 10",
   throttleRun: `SELECT outcome FROM calls
      WHERE backend = ? AND ts >= ? AND outcome IN ('throttled', 'hits', 'empty')
      ORDER BY ts DESC, rowid DESC LIMIT ${THROTTLE_RUN_ROWS}`,
@@ -98,6 +100,39 @@ export function percentile(values: readonly number[], p: number): number | null 
   return sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)]!;
 }
 
+/**
+ * Two processes switching the same file to WAL at once both hold a read lock and want the exclusive one; SQLite sees
+ * that waiting could deadlock and answers SQLITE_BUSY at once, without the busy handler. The switch is retried for as
+ * long as opening may wait.
+ */
+export function switchToWal(db: { run(sql: string): unknown }): void {
+  const giveUpAt = Date.now() + OPEN_BUSY_MS;
+  for (;;) {
+    try {
+      db.run("PRAGMA journal_mode = WAL");
+      return;
+    } catch (error) {
+      const busy = error instanceof Error && "code" in error && error.code === "SQLITE_BUSY";
+      if (!busy || Date.now() >= giveUpAt) throw error;
+      Bun.sleepSync(5 + Math.random() * 20);
+    }
+  }
+}
+
+/**
+ * The ledger of a process that answers searches and reads. A file that cannot be opened (not a database, a folder that
+ * cannot be written, a lock held past the wait) gives an empty ledger in memory and one line on stderr, and the process
+ * answers as usual: accounting never costs the caller a result (SPEC "Execution"). The file is left as it is.
+ */
+export function openLedger(path: string): Ledger {
+  try {
+    return new Ledger(path);
+  } catch (error) {
+    console.error(`ledger: could not open ${path}, answering without it: ${String(error).slice(0, 160)}`);
+    return new Ledger(":memory:");
+  }
+}
+
 export class Ledger {
   private readonly db: Database;
 
@@ -106,15 +141,23 @@ export class Ledger {
     this.db = new Database(path, { create: true });
     // The long timeout comes first: switching to WAL needs a lock another process may hold.
     this.db.run(`PRAGMA busy_timeout = ${OPEN_BUSY_MS}`);
-    this.db.run("PRAGMA journal_mode = WAL");
+    switchToWal(this.db);
     this.db.run(`CREATE TABLE IF NOT EXISTS calls (
       ts INTEGER NOT NULL,
       backend TEXT NOT NULL,
       outcome TEXT NOT NULL,
       latency_ms INTEGER NOT NULL,
       cost REAL NOT NULL,
-      query_hash TEXT NOT NULL
+      query_hash TEXT NOT NULL,
+      transient INTEGER
     )`);
+    const hasTransient = () => (this.db.query("PRAGMA table_info(calls)").all() as { name: string }[]).some((column) => column.name === "transient");
+    if (!hasTransient()) {
+      // Recheck under a write lock: another process may be opening the same legacy file.
+      this.db.transaction(() => {
+        if (!hasTransient()) this.db.run("ALTER TABLE calls ADD COLUMN transient INTEGER");
+      }).immediate();
+    }
     this.db.run("CREATE INDEX IF NOT EXISTS calls_backend_ts ON calls (backend, ts)");
     this.db.run("CREATE INDEX IF NOT EXISTS calls_ts ON calls (ts)");
     this.db.run(`CREATE TABLE IF NOT EXISTS cooldowns (
@@ -130,9 +173,10 @@ export class Ledger {
   }
 
   record(call: CallRow): void {
+    const transient = call.outcome === "failed" && call.transient !== undefined ? Number(call.transient) : null;
     this.db
-      .query("INSERT INTO calls (ts, backend, outcome, latency_ms, cost, query_hash) VALUES (?, ?, ?, ?, ?, ?)")
-      .run(call.ts, call.backend, call.outcome, Math.round(call.latencyMs), call.cost, call.queryHash);
+      .query("INSERT INTO calls (ts, backend, outcome, latency_ms, cost, query_hash, transient) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .run(call.ts, call.backend, call.outcome, Math.round(call.latencyMs), call.cost, call.queryHash, transient);
   }
 
   setCooldown(cooldown: Cooldown): void {
@@ -155,9 +199,14 @@ export class Ledger {
     return row !== null && row.untilTs > now ? row : null;
   }
 
-  /** Consecutive `failed` calls, newest first. Aborted calls are neither failures nor successes. */
+  /** Consecutive `failed` calls of any kind, newest first. Aborted calls are ignored. */
   consecutiveFailures(backend: BackendId): number {
     return this.consecutive(backend, "failed");
+  }
+
+  /** Only known transient failures count. A permanent or unclassified failure ends this streak. */
+  consecutiveTransientFailures(backend: BackendId): number {
+    return this.consecutive(backend, "failed", true);
   }
 
   /** Consecutive `rejected` calls, newest first; any other outcome except `aborted` ends the count. */
@@ -165,11 +214,11 @@ export class Ledger {
     return this.consecutive(backend, "rejected");
   }
 
-  private consecutive(backend: BackendId, outcome: CallOutcome): number {
-    const rows = this.db.query(QUERIES.consecutive).all(backend) as { outcome: string }[];
+  private consecutive(backend: BackendId, outcome: CallOutcome, transientOnly = false): number {
+    const rows = this.db.query(QUERIES.consecutive).all(backend) as { outcome: string; transient: number | null }[];
     let n = 0;
     for (const row of rows) {
-      if (row.outcome !== outcome) break;
+      if (row.outcome !== outcome || (transientOnly && row.transient !== 1)) break;
       n++;
     }
     return n;

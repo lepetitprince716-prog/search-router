@@ -1,0 +1,47 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "you",
+  "case": "rate-limited",
+  "input": "sqlite wal mode",
+  "keys": [],
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://api.you.com/mcp?profile=free",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "you-search",
+            "arguments": {
+              "query": "sqlite wal mode",
+              "count": 5,
+              "extraction": "highlights"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream"
+        },
+        "body": {
+          "text": "event: message\ndata: {\"jsonrpc\":\"2.0\",\"method\":\"notifications/message\",\"params\":{\"level\":\"error\",\"data\":\"Search API call failed: Rate limited by You.com API. Please try again later.\\n\\nReport this issue: mailto:[email]?subject=API+Issue+mcp%3B+ua%3Dsearch-router%2F0.1.0&body=Client%3A+mcp%3B+ua%3Dsearch-router%2F0.1.0%0ATool%3A+you-search%0A%0AError+Message%3A%0ARate+limited+by+You.com+API.+Please+try+again+later.%0A%0ASteps+to+Reproduce%3A%0A1.%0A2.%0A3.%0A%0AAdditional+Context%3A%0A\"}}\n\nevent: message\ndata: {\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Error: Rate limited by You.com API. Please try again later.\"}],\"isError\":true},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "throttled"
+  },
+  "note": "The service's error text carries a support mailto link; its address is replaced by [email] and every other byte is as received."
+}

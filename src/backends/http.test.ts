@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { fetchJson, fetchReply, fetchText, jsonObject, parseJsonBody, warmConnection } from "./http.ts";
 import { json, stubFetch } from "./stub.ts";
 
+// synthetic: every reply below is written to exercise the transport helpers (a status, a header or a body at a time), none is copied from a service
 describe("fetchText", () => {
   test("returns the body of a 2xx reply and sends the user agent", async () => {
     const { fetchImpl, calls } = stubFetch(() => new Response("hello"));
@@ -9,6 +10,7 @@ describe("fetchText", () => {
     expect(calls[0]!.headers["user-agent"]).toBe("search-router/0.1.0");
   });
 
+  // guessed (not recorded): a 429 with Retry-After in seconds, the form RFC 9110 defines; the body "monthly quota exhausted" is synthetic
   test("429 is throttled with Retry-After, and quota when the body says so", async () => {
     const throttled = stubFetch(() => new Response("Too Many Requests", { status: 429, headers: { "retry-after": "30" } }));
     expect(await fetchText("https://x.test", { fetchImpl: throttled.fetchImpl })).toMatchObject({ type: "throttled", retryAfterMs: 30_000 });

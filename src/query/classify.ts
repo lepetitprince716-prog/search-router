@@ -7,16 +7,34 @@ interface KindRule {
   pattern: RegExp;
 }
 
+// Stable across operating systems: recognise known POSIX/Node error names, not any uppercase E-word.
+const ERRNO_CODES = [
+  "E2BIG", "EACCES", "EADDRINUSE", "EADDRNOTAVAIL", "EAFNOSUPPORT", "EAGAIN",
+  "EAI_AGAIN", "EAI_FAIL", "EAI_NONAME", "EALREADY", "EBADF", "EBADMSG", "EBUSY",
+  "ECANCELED", "ECHILD", "ECONNABORTED", "ECONNREFUSED", "ECONNRESET", "EDEADLK",
+  "EDESTADDRREQ", "EDOM", "EDQUOT", "EEXIST", "EFAULT", "EFBIG", "EHOSTDOWN", "EHOSTUNREACH",
+  "EIDRM", "EILSEQ", "EINPROGRESS", "EINTR", "EINVAL", "EIO", "EISCONN", "EISDIR", "ELOOP",
+  "EMFILE", "EMLINK", "EMSGSIZE", "EMULTIHOP", "ENAMETOOLONG", "ENETDOWN", "ENETRESET",
+  "ENETUNREACH", "ENFILE", "ENOBUFS", "ENODATA", "ENODEV", "ENOENT", "ENOEXEC",
+  "ENOLCK", "ENOLINK", "ENOMEM", "ENOMSG", "ENOPROTOOPT", "ENOSPC", "ENOSR", "ENOSTR",
+  "ENOSYS", "ENOTCONN", "ENOTDIR", "ENOTEMPTY", "ENOTRECOVERABLE", "ENOTSOCK", "ENOTSUP",
+  "ENOTTY", "ENXIO", "EOPNOTSUPP", "EOVERFLOW", "EOWNERDEAD", "EPERM", "EPIPE",
+  "EPROTO", "EPROTONOSUPPORT", "EPROTOTYPE", "ERANGE", "EROFS", "ESHUTDOWN",
+  "ESOCKTNOSUPPORT", "ESPIPE", "ESRCH", "ESTALE", "ETIME", "ETIMEDOUT", "ETXTBSY",
+  "EWOULDBLOCK", "EXDEV",
+];
+const E_ERROR_CODE = new RegExp(`\\b(?:E\\d{4}|${ERRNO_CODES.join("|")})\\b`);
+
 /** Ordered: the first matching rule decides the kind. */
 export const KIND_RULES: readonly KindRule[] = [
   // Errors first: a stack trace beats any topic word in it.
-  { kind: "error", pattern: /\b(?:traceback|stack ?trace|segfault|segmentation fault|panic:|core dumped)\b/i },
+  { kind: "error", pattern: /\b(?:traceback|stack ?trace|segfault|segmentation fault|core dumped)\b/i },
   // A word boundary cannot follow the colon of "error:" (a space comes next), so the colon forms stand apart.
-  { kind: "error", pattern: /\b(?:exception|failed to|cannot find|can't find|undefined is not|is not defined)\b|\b(?:error|fatal|not found):/i },
+  { kind: "error", pattern: /\b(?:exception|failed to|cannot find|can't find|undefined is not|is not defined)\b|\b(?:error|fatal|not found|panic):/i },
   { kind: "error", pattern: /\b(?:[A-Z][A-Za-z]*(?:Error|Exception))\b/ },
-  { kind: "error", pattern: /\bE[A-Z]{3,}\b/ },
-  // Compiler diagnostics with a code: rustc `error[E0502]`, TypeScript `TS2345:` or `error TS2345`, C# `error CS0103`.
-  { kind: "error", pattern: /\berror\[E\d{4}\]|\bTS\d{4,5}:|\berror (?:TS|CS)\d{4,5}\b/ },
+  { kind: "error", pattern: E_ERROR_CODE }, // includes rustc `error[E0502]`
+  // TypeScript `TS2345:` or `error TS2345`, C# `error CS0103`.
+  { kind: "error", pattern: /\bTS\d{4,5}:|\berror (?:TS|CS)\d{4,5}\b/ },
   { kind: "error", pattern: /报错|异常|崩溃/ },
   // Similar-to queries.
   { kind: "similar", pattern: /\b(?:similar to|alternatives? to|sites? like|apps? like|tools? like|competitors? (?:of|to)|instead of)\b/i },
@@ -72,7 +90,7 @@ export const EXACT_PATTERNS: readonly RegExp[] = [
   /\b(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[A-Z])[a-z][A-Za-z0-9]*\b/, // camelCase with a digit; plain camelCase (macOS, iPhone) is a name, not a string to match
   /\bv?\d+\.\d+(?:\.\d+)+\b/, // dotted version with 3+ parts
   /\b[A-Za-z_]\w*(?:\.[A-Za-z_]\w*){2,}\b/, // dotted identifier
-  /\bE[A-Z]{3,}\b/, // ENOENT-style errno
+  E_ERROR_CODE,
   /\b0x[0-9a-f]{4,}\b/i,
   /\b[A-Z]{2,5}-\d{3,}\b/, // ORA-00942
   /\bTS\d{4}\b/,

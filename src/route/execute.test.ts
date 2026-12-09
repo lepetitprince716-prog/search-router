@@ -225,6 +225,15 @@ describe("verify mode", () => {
     expect(a.aborted || b.aborted).toBe(false);
   });
 
+  test("the second backend of the plan starts with the first when its family differs", async () => {
+    const a = fake({ id: "a", family: "f1", delayMs: 300 });
+    const b = fake({ id: "b", family: "f2", delayMs: 5 });
+    const r = await run([a, b], { request: verify });
+    expect(types(r)).toEqual(["a:hits", "b:hits"]);
+    // `b` answered first: it ran beside `a` instead of after it.
+    expect(r.winner?.id).toBe("b");
+  });
+
   test("with a single family it runs the first backend alone", async () => {
     const a = fake({ id: "a", family: "f" });
     const a2 = fake({ id: "a2", family: "f" });
@@ -543,6 +552,15 @@ describe("adaptive hedging", () => {
       const a2 = fake({ id: "a2", delayMs: 200 });
       const free = fake({ id: "free", delayMs: 5 });
       expect((await run([a2, free], { config: { ...ADAPTIVE, hedgeMs: 30 } })).winner?.id).toBe("free");
+    });
+
+    test("a backend the snapshot does not know counts as unspent: one call a day left is still worth a hedge", async () => {
+      // The snapshot is empty when the ledger cannot be read (`snapshotOrEmpty`).
+      const a = fake({ id: "a", delayMs: 60_000 });
+      const one = fake({ id: "one", budget: { type: "daily", limit: 1 }, delayMs: 5 });
+      const r = await run([a, one], { config: { ...ADAPTIVE, hedgeMs: 30 }, snapshot: {} });
+      expect(types(r)).toEqual(["a:aborted", "one:hits"]);
+      expect(r.attempts.map((x) => x.hedged)).toEqual([false, true]);
     });
   });
 });

@@ -10,8 +10,8 @@ import { nextUtcMidnight } from "../ledger/budget.ts";
 import type { Backend, Budget, Failure, Outcome, SearchRequest } from "../outcome.ts";
 import { makeHits, objectsIn, truncate, type RawHit } from "./hit.ts";
 import { fetchReply, jsonObject, parseJsonBody, warmConnection, type RawReply } from "./http.ts";
-import { classifyHttp } from "./mcp.ts";
-import { onSite } from "./site.ts";
+import { classifyHttp, retryAfterMs } from "./mcp.ts";
+import { matchesSite, onSite } from "./site.ts";
 
 const ENDPOINT = "https://api.openalex.org/works";
 const FIELDS = "id,doi,display_name,publication_date,primary_location,abstract_inverted_index";
@@ -48,9 +48,12 @@ export function parseOpenAlexResults(value: unknown, site: string | null): RawHi
   if (!Array.isArray(results)) return null;
   const raws = objectsIn(results).map((item) => {
     const location = item.primary_location as { landing_page_url?: unknown } | null | undefined;
+    const landing = location?.landing_page_url;
+    const doi = typeof item.doi === "string" && item.doi !== "" ? item.doi : null;
     return {
       title: item.display_name,
-      url: typeof item.doi === "string" && item.doi !== "" ? item.doi : (location?.landing_page_url ?? item.id),
+      // Return the publisher URL itself so the executor's site filter also keeps the hit.
+      url: site !== null && matchesSite(landing, site) ? landing : (doi ?? landing ?? item.id),
       snippet: abstractText(item.abstract_inverted_index),
       date: item.publication_date,
     };
@@ -65,9 +68,7 @@ export function openAlexFailure(reply: RawReply, now = Date.now()): Failure {
   const reason = jsonObject(reply.text)?.reason;
   if (reason === "daily_budget") return { type: "quota", resumeAt: nextUtcMidnight(now), detail: generic.detail };
   if (typeof reason === "string") {
-    const header = reply.headers.get("retry-after");
-    const seconds = header !== null && /^\d+$/.test(header.trim()) ? Number(header) : null;
-    return { type: "throttled", retryAfterMs: seconds === null ? null : seconds * 1000, detail: generic.detail };
+    return { type: "throttled", retryAfterMs: retryAfterMs(reply.headers, now), detail: generic.detail };
   }
   return generic;
 }

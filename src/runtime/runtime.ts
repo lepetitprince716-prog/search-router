@@ -7,7 +7,7 @@ import { parseDecisionProviders, parseOpenRouterModels } from "../decision/setti
 import { processKeyStore } from "../keys/store.ts";
 import { ledgerPath } from "../ledger/home.ts";
 import { startRetention } from "../ledger/retention.ts";
-import { Ledger } from "../ledger/store.ts";
+import { Ledger, openLedger } from "../ledger/store.ts";
 import type { SearchRequest, SearchResponse } from "../outcome.ts";
 import { defaultReaders, readWith, type ReadResponse } from "../read/read.ts";
 import { parseDecision, parseExecConfig, parsePaid, type DecisionMode } from "../route/config.ts";
@@ -110,7 +110,7 @@ export function createRuntime(vars: Vars, settings: Settings, options: RuntimeOp
   const backends = allBackends(keys);
   const readers = defaultReaders(keys);
   // Fault drills use an isolated in-memory ledger so simulated quota/throttle faults never poison persistent cooldowns.
-  const ledger = settings.faults.size > 0 ? new Ledger(":memory:") : new Ledger(ledgerPath(vars));
+  const ledger = settings.faults.size > 0 ? new Ledger(":memory:") : openLedger(ledgerPath(vars));
   const decision =
     settings.decisionMode === "off"
       ? undefined

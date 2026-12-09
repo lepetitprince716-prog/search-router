@@ -4,21 +4,24 @@ type Vars = Readonly<Record<string, string | undefined>>;
 
 export type ParsedConfig = { ok: true; config: ExecConfig } | { ok: false; error: string };
 
+const MAX_TIMER_MS = 2_147_483_647;
+// The CLI adds 5 s and allows up to three sequential per-call timeouts for a read.
+const MAX_DAEMON_WORK_MS = MAX_TIMER_MS - 5000;
 const FIELDS = [
-  ["hedgeMs", "SEARCH_ROUTER_HEDGE_MS"],
-  ["callTimeoutMs", "SEARCH_ROUTER_CALL_TIMEOUT_MS"],
-  ["deadlineMs", "SEARCH_ROUTER_DEADLINE_MS"],
+  ["hedgeMs", "SEARCH_ROUTER_HEDGE_MS", MAX_TIMER_MS],
+  ["callTimeoutMs", "SEARCH_ROUTER_CALL_TIMEOUT_MS", Math.floor(MAX_DAEMON_WORK_MS / 3)],
+  ["deadlineMs", "SEARCH_ROUTER_DEADLINE_MS", MAX_DAEMON_WORK_MS],
 ] as const;
 
 /** Timings from the SPEC defaults, overridable by environment variables holding whole milliseconds. `SEARCH_ROUTER_HEDGE_MS` turns the adaptive hedge delay into a fixed one. */
 export function parseExecConfig(vars: Vars): ParsedConfig {
   const config: ExecConfig = { ...DEFAULT_EXEC_CONFIG };
-  for (const [field, name] of FIELDS) {
+  for (const [field, name, max] of FIELDS) {
     const text = vars[name];
     if (text === undefined || text === "") continue;
     const n = Number(text);
-    if (!/^\d+$/.test(text) || !Number.isSafeInteger(n) || n < 1) {
-      return { ok: false, error: `${name} must be a whole number of milliseconds, got "${text}"` };
+    if (!/^\d+$/.test(text) || n < 1 || n > max) {
+      return { ok: false, error: `${name} must be a whole number of milliseconds from 1 to ${max}, got "${text}"` };
     }
     config[field] = n;
   }

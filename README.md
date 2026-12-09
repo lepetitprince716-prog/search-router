@@ -128,9 +128,9 @@ Gemini was run live on 2026-11-29: classification and grading answered in 0.4 to
 | Variable | Meaning |
 |---|---|
 | `SEARCH_ROUTER_HOME` | where the ledger, `keys.env` and evaluation output live, default `~/.search-router` |
-| `SEARCH_ROUTER_HEDGE_MS` | a fixed hedge delay, for experiments |
-| `SEARCH_ROUTER_CALL_TIMEOUT_MS` | per-call timeout in milliseconds (positive whole number, default 8,000) |
-| `SEARCH_ROUTER_DEADLINE_MS` | total search deadline in milliseconds (positive whole number, default 10,000) |
+| `SEARCH_ROUTER_HEDGE_MS` | a fixed hedge delay in milliseconds, for experiments (whole number from 1 to 2,147,483,647) |
+| `SEARCH_ROUTER_CALL_TIMEOUT_MS` | per-call timeout in milliseconds (whole number from 1 to 715,826,215, default 8,000) |
+| `SEARCH_ROUTER_DEADLINE_MS` | total search deadline in milliseconds (whole number from 1 to 2,147,478,647, default 10,000) |
 | `SEARCH_ROUTER_CACHE_TTL_S` | seconds an answer is kept in the answer cache, `0` for none, default 300 |
 | `SEARCH_ROUTER_FAULTS` | pretend outcomes, for drills (uses an isolated in-memory ledger and no cache): `you=quota,parallel=failed` |
 | `SEARCH_ROUTER_NO_WARM` | `1` skips warming at server start and in the background process |
@@ -180,3 +180,18 @@ bun run eval
 ```
 
 runs 20 queries against each general backend alone, the router, and the router with its first choice forced to "allowance used up", and reports hits, latency, calls per backend, decision calls per provider and how often the gate ran. It spends real free allowance, about 80 searches, so run it once and read `$SEARCH_ROUTER_HOME/eval/`.
+
+## Check it
+
+```
+./check          # before a push, and in CI
+./check fast     # while writing
+```
+
+The full tier runs the type check, a lint for leftovers (focused or skipped tests, debug output), a scan of the commits since the base for checks weakened to pass (a change that loosens a test, a lint rule, a hook or the CI must say why in a `Check-change:` line of its commit message), and the whole test suite with its property, fault-injection and two-process tests. Then it runs mutation testing on the modules the routing depends on most (cooldowns, the ledger and its budget arithmetic, hedging): every small change to their code, such as a comparison flipped, a constant off by one or a sort order reversed, must make one of their tests fail. A change no test notices fails the check unless `tools/check/mutation.json` lists it with the reason it cannot matter. Results are cached by the contents of each module, its tests and what they import, so an unchanged module is not tested again. The fast tier skips mutation testing and runs only the tests a change can reach. Each prints one line when everything passes and one line per failure; the details go to the log file it names.
+
+The hooks in `.githooks/` run the fast tier before each commit and the full tier before each push, next to a scan for private details and one for secrets, which needs [Betterleaks](https://github.com/betterleaks/betterleaks). Turn them on once per clone:
+
+```
+git config core.hooksPath .githooks
+```

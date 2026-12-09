@@ -1,0 +1,54 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "tinyfish",
+  "case": "blank-query",
+  "input": " ",
+  "keys": [
+    "TINYFISH_API_KEY"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://api.search.tinyfish.ai?query=+",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json",
+          "x-ratelimit-limit": "30",
+          "x-ratelimit-remaining": "29",
+          "x-ratelimit-reset": "1796750520"
+        },
+        "body": {
+          "json": {
+            "error": {
+              "code": "INVALID_INPUT",
+              "message": "Field \"query\": query is required",
+              "details": [
+                {
+                  "origin": "string",
+                  "code": "too_small",
+                  "minimum": 1,
+                  "inclusive": true,
+                  "path": [
+                    "query"
+                  ],
+                  "message": "query is required"
+                }
+              ]
+            },
+            "request_id": "dae9d706-0ffc-45fb-8886-05bcb4903628"
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "rejected"
+  }
+}

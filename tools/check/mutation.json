@@ -1,0 +1,120 @@
+{
+  "targets": [
+    {
+      "file": "src/route/cooldown.ts",
+      "tests": ["src/route/cooldown.test.ts", "src/route/cooldown.property.test.ts", "src/route/ledger-faults.test.ts"]
+    },
+    {
+      "file": "src/ledger/budget.ts",
+      "tests": ["src/ledger/budget.test.ts", "src/ledger/ledger.property.test.ts", "src/ledger/store.test.ts"]
+    },
+    {
+      "file": "src/ledger/store.ts",
+      "sql": true,
+      "tests": ["src/ledger/store.test.ts", "src/route/cooldown.property.test.ts", "src/ledger/retention.test.ts", "src/ledger/ledger.property.test.ts", "src/ledger/store.concurrency.test.ts"]
+    },
+    {
+      "file": "src/route/execute.ts",
+      "regions": ["hedgeDelayMs", "isPaid", "isSpecialist", "hedgeable", "missesOften", "companionable", "armHedge", "cost", "account", { "blockOf": "first" }],
+      "tests": ["src/route/execute.property.test.ts", "src/route/execute.failover.test.ts", "src/route/execute.pair.test.ts", "src/route/execute.test.ts"]
+    }
+  ],
+  "allowed": [
+    {
+      "file": "src/route/cooldown.ts",
+      "line": "return outcome.transient ? ledger.consecutiveTransientFailures(id) : 0;",
+      "from": "0",
+      "to": "1",
+      "nth": 1,
+      "reason": "A failure that is not transient rests the backend for an hour whatever the streak: cooldownFor reads the streak only for transient ones."
+    },
+    {
+      "file": "src/route/cooldown.ts",
+      "line": "return 0;",
+      "from": "0",
+      "to": "1",
+      "nth": 1,
+      "reason": "Quota, empty and hits never read the streak in cooldownFor, so any streak sets the same cooldown."
+    },
+    {
+      "file": "src/ledger/budget.ts",
+      "line": "return Math.ceil((nextUtcMonth(now) - startOfUtcDay(now)) / DAY_MS);",
+      "from": "Math.ceil",
+      "to": "Math.floor",
+      "nth": 1,
+      "reason": "Both ends are UTC midnights, so the quotient is a whole number of days and ceil equals floor."
+    },
+    {
+      "file": "src/ledger/store.ts",
+      "line": "export const THROTTLE_RUN_ROWS = 50;",
+      "from": "50",
+      "to": "51",
+      "nth": 1,
+      "reason": "The cap only bounds the rows read; the cooldown ladder uses at most four throttles, so 50 or 51 sets the same cooldown."
+    },
+    {
+      "file": "src/ledger/store.ts",
+      "line": "export const BUSY_TIMEOUT_MS = 250;",
+      "from": "250",
+      "to": "251",
+      "nth": 1,
+      "reason": "One millisecond more of waiting for a lock: the tests bound the wait, they cannot time it to the millisecond."
+    },
+    {
+      "file": "src/ledger/store.ts",
+      "line": "const OPEN_BUSY_MS = 3000;",
+      "from": "3000",
+      "to": "3001",
+      "nth": 1,
+      "reason": "One millisecond more of waiting for a lock: the tests bound the wait, they cannot time it to the millisecond."
+    },
+    {
+      "file": "src/ledger/store.ts",
+      "line": "if (!busy || Date.now() >= giveUpAt) throw error;",
+      "from": ">=",
+      "to": ">",
+      "nth": 1,
+      "reason": "Gives up one millisecond later, at the end of the same wait."
+    },
+    {
+      "file": "src/ledger/store.ts",
+      "line": "Bun.sleepSync(5 + Math.random() * 20);",
+      "from": "5",
+      "to": "6",
+      "nth": 1,
+      "reason": "Only the pause between attempts at the WAL switch changes; any positive pause retries within the same wait."
+    },
+    {
+      "file": "src/ledger/store.ts",
+      "line": "Bun.sleepSync(5 + Math.random() * 20);",
+      "from": "*",
+      "to": "/",
+      "nth": 1,
+      "reason": "Only the pause between attempts at the WAL switch changes; any positive pause retries within the same wait."
+    },
+    {
+      "file": "src/ledger/store.ts",
+      "line": "Bun.sleepSync(5 + Math.random() * 20);",
+      "from": "20",
+      "to": "21",
+      "nth": 1,
+      "reason": "Only the pause between attempts at the WAL switch changes; any positive pause retries within the same wait."
+    },
+    {
+      "file": "src/ledger/store.ts",
+      "line": "const transient = call.outcome === \"failed\" && call.transient !== undefined ? Number(call.transient) : null;",
+      "from": "&&",
+      "to": "||",
+      "nth": 1,
+      "reason": "Number(undefined) is NaN, which SQLite stores as NULL, and the flag is only ever read on failed calls."
+    },
+    {
+      "file": "src/route/execute.ts",
+      "line": "if (verify || finished || !unlaunched.some(hedgeable)) return;",
+      "from": "||",
+      "to": "&&",
+      "nth": 2,
+      "reason": "With && binding first, the timer is also armed when nothing hedgeable is left or the search is over, and then starts nothing."
+    }
+  ]
+}

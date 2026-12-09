@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
+import { loadFixture, replay } from "../backends/fixtures/fixture.ts";
 import { createKeyStore } from "../keys/store.ts";
 import { Ledger } from "../ledger/store.ts";
 import type { Hit, SearchRequest } from "../outcome.ts";
+import { normalizeAnswers } from "./answers.ts";
 import { applyGateToHits } from "./engine.ts";
 import { GEMINI } from "./gemini.ts";
-import { createDecisionRouter } from "./router.ts";
+import type { Question } from "./questions.ts";
+import { createDecisionRouter, probeDecisionProvider } from "./router.ts";
 
 const REQ: SearchRequest = {
   query: "latest gemini decision api pricing",
@@ -22,7 +25,35 @@ const HIT = (i: number, backend = "a"): Hit => ({
   date: "2026-11-20",
   backend,
 });
+const probe = loadFixture(import.meta.dir, "gemini-decision", "probe");
+
+describe("the Gemini key probe against a recorded answer", () => {
+  test("one noul question is posted with x-goog-api-key and the reply counts as an answer", async () => {
+    const { fetchImpl, calls } = replay(probe);
+    const keys = createKeyStore({ env: (n) => (n === "GEMINI_API_KEY" ? "test-gemini-key" : undefined), home: "/nonexistent/sr" });
+    expect(await probeDecisionProvider("gemini", keys, { fetchImpl })).toEqual({ ok: true, model: "gemini-decision-1", latencyMs: expect.any(Number) });
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ url: "https://generativelanguage.googleapis.com/v1beta/decisions", method: "POST" });
+    expect(calls[0]!.headers["x-goog-api-key"]).toBe("test-gemini-key");
+    expect(calls[0]!.headers.authorization).toBeUndefined();
+    expect(calls[0]!.body).toEqual({
+      model: "gemini-decision-1",
+      input: "Water boils at 100 degrees Celsius at sea level.",
+      questions: { check: { type: "noul", instructions: "Does the text state a boiling point for water?" } },
+    });
+    expect(calls[0]!.body).toEqual(probe.exchanges[0]!.request.body);
+  });
+
+  test("the recorded answer, with its extra confidence and usage fields, reads as one noul probability", () => {
+    const questions = (probe.exchanges[0]!.request.body as { questions: Record<string, Question> }).questions;
+    const recorded = (probe.exchanges[0]!.response.body as { json: unknown }).json;
+    expect(normalizeAnswers(questions, recorded)).toEqual({ answers: { check: { type: "noul", p: 0.9803784149761624 } }, refused: 0 });
+  });
+});
+
 describe("createDecisionRouter with only a Gemini key", () => {
+  // guessed (not recorded): the answers of the classify and gate question sets, in the shape of https://aistudio.google.com/docs/decisions-api; only the one noul question of the key probe has been recorded.
   test("sends valid /v1beta/decisions payload with x-goog-api-key and parses classify + gate", async () => {
     const seen: { url: string; headers: Record<string, string>; body: Record<string, unknown> }[] = [];
     const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -81,6 +112,7 @@ describe("createDecisionRouter with only a Gemini key", () => {
     expect(seen[0]!.body.model).toBe(GEMINI.models[0]);
   });
 
+  // guessed (not recorded): an HTTP 400 with `error.code: "safety"`, as listed in https://aistudio.google.com/docs/api-errors; a blocked text is not provoked on purpose.
   test("degrades cleanly to null on HTTP 400 safety block or network failure", async () => {
     const fetchImpl = (async () =>
       new Response(JSON.stringify({ error: { code: "safety", message: "blocked" } }), { status: 400 })) as unknown as typeof fetch;
@@ -90,6 +122,7 @@ describe("createDecisionRouter with only a Gemini key", () => {
     expect(await engine.gate("q", [HIT(0)], null, new AbortController().signal)).toBeNull();
   });
 
+  // synthetic: noul scores of 7 and -0.2 and answers without a type, to see out-of-range values dropped.
   test("rejects out-of-range noul scores and leaves missing hit scores null", async () => {
     const fetchImpl = (async () =>
       Response.json({ answers: { answerable: { noul: 0.92 }, r0: { noul: 7 }, r1: { noul: -0.2 } } })) as unknown as typeof fetch;
@@ -101,6 +134,7 @@ describe("createDecisionRouter with only a Gemini key", () => {
     expect(applied.hits.every((h) => h.relevance === undefined)).toBe(true);
   });
 
+  // guessed (not recorded): an HTTP 429 with Retry-After; the envelope Gemini sends for /v1beta/decisions is not documented (https://aistudio.google.com/docs/rate-limits), and a limit is not provoked on purpose.
   test("HTTP 429 puts the decision engine into cooldown and records it in the ledger", async () => {
     let posts = 0;
     let now = 1_000_000;
@@ -121,6 +155,7 @@ describe("createDecisionRouter with only a Gemini key", () => {
     ledger.close();
   });
 
+  // synthetic: a fixed run of 503, 400 and 200 replies, and an answer without a type, to see which statuses count towards the streak.
   test("non-transient replies break the 3-in-a-row transient failure streak", async () => {
     const statuses = [503, 503, 400, 503, 200];
     let posts = 0;

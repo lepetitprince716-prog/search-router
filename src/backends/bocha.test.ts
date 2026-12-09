@@ -7,7 +7,7 @@ import { json, stubFetch } from "./stub.ts";
 const signal = new AbortController().signal;
 const KEY = "sk-test-key-000";
 
-// Shaped after the sample of https://docs.bocha.cn/api/web-search (2026-11-29).
+// guessed (not recorded): shaped after the sample of https://docs.bocha.cn/api/web-search (2026-11-29); the service is paid after a trial pack, so no live answer is stored.
 const SAMPLE = {
   code: 200,
   log_id: "0000000000000001",
@@ -119,6 +119,7 @@ describe("bocha declaration", () => {
 
 describe("bocha results", () => {
   test("a missing or null webPages or value is empty, as is an empty list", async () => {
+    // guessed (not recorded): a success with an empty `value` list in the documented shape. synthetic: bodies whose `webPages` or `data` is null or missing.
     expect(await search(json({ code: 200, data: { webPages: null } }))).toEqual({ type: "empty" });
     expect(await search(json({ code: 200, data: {} }))).toEqual({ type: "empty" });
     expect(await search(json({ code: 200, data: { webPages: { value: [] } } }))).toEqual({ type: "empty" });
@@ -126,6 +127,7 @@ describe("bocha results", () => {
   });
 
   test("junk array elements and unusable URLs are dropped; the usable ones come through", async () => {
+    // synthetic: junk elements and unusable URLs among the results, to see them dropped.
     const out = await search(json({ code: 200, data: { webPages: { value: [null, 5, "x", [1], { name: "no url" }, { name: "bad", url: "ftp://x" }, SAMPLE.data.webPages.value[1]] } } }));
     expect(out).toMatchObject({ type: "hits", hits: [{ url: "https://b.example.cn/2" }] });
     expect(parseBochaResults({ data: { webPages: { value: [null, 5, "x", [1]] } } }, 8)).toEqual([]);
@@ -137,6 +139,7 @@ describe("bocha results", () => {
   });
 
   test("malformed bodies are transient failures, never exceptions", async () => {
+    // synthetic: bodies that are not the documented shape, to see a transient failure and never a throw.
     for (const body of ["<html>", "[]", "null", "3", ""]) expect(await search(new Response(body))).toMatchObject({ type: "failed", transient: true });
     expect(await search(json({ code: 200 }))).toMatchObject({ type: "failed", transient: true });
     expect(await search(json({ code: 200, data: "no" }))).toMatchObject({ type: "failed", transient: true });
@@ -154,6 +157,7 @@ describe("bocha results", () => {
 });
 
 describe("bocha errors by HTTP status", () => {
+  // guessed (not recorded): the error body {code, message, log_id} for the statuses of https://docs.bocha.cn/error-codes; a spent balance or a rate limit is not provoked on purpose, and the message and log id are placeholders.
   const status = (code: number, headers: Record<string, string> = {}) =>
     search(json({ code: String(code), message: "reason text", log_id: "0000000000000002" }, { status: code, headers }));
 
@@ -184,6 +188,7 @@ describe("bocha errors by HTTP status", () => {
 
 describe("bocha error code in the body of an HTTP 200", () => {
   test("the code is the status the service would have sent", async () => {
+    // synthetic: an error code inside an HTTP 200 body that still carries data; the service documents errors as HTTP statuses (https://docs.bocha.cn/error-codes).
     const ok = (code: unknown) => search(json({ code, message: "m", log_id: "x", data: SAMPLE.data }));
     expect(await ok(403)).toMatchObject({ type: "quota" });
     expect(await ok("429")).toMatchObject({ type: "throttled" });
@@ -194,6 +199,7 @@ describe("bocha error code in the body of an HTTP 200", () => {
   });
 
   test("200, a missing code and a non-numeric code are not errors", () => {
+    // synthetic: success, missing and non-numeric codes. The "not enough money" wording is the one the adapter's notes take from https://docs.bocha.cn/error-codes.
     for (const code of [200, "200", undefined, null, "", "abc", {}, true]) expect(bochaBodyFailure({ code })).toBeNull();
     expect(bochaBodyFailure({ code: 403, msg: "not enough money" })).toMatchObject({ type: "quota", detail: "Bocha 403: not enough money" });
   });

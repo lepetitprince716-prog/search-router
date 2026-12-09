@@ -1,0 +1,96 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "tavily",
+  "case": "search",
+  "input": "sqlite wal mode",
+  "keys": [
+    "TAVILY_API_KEY"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "body": {
+          "query": "sqlite wal mode",
+          "max_results": 5,
+          "include_published_date": true,
+          "search_depth": "basic",
+          "topic": "general"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "json": {
+            "query": "sqlite wal mode",
+            "follow_up_questions": null,
+            "answer": null,
+            "images": [],
+            "results": [
+              {
+                "url": "https://coddy.tech/docs/zh/sqlite/wal-mode-and-concurrency",
+                "title": "SQLite 可运行文档：WAL 与并发 | Coddy",
+                "score": 0.8477158,
+                "content": "# 默认模式及其局限\n默认情况下，SQLite 使用回滚日志（rollback journal）。写入时，SQLite 先把原始页复制到 `-journal` 文件，再修改主数据库，提交时删除日志。如果进程在写入中途崩溃，就反向回放日志，撤销写了一半的改动。\n\n这种方式简单又安全，但有一个让人头疼的特点：写者和读者争抢同一个文件。写者持有数据库锁时，任何读者都无法开始新事务；有读者在活动时，写者只能等待。在繁忙的应用里，比如一个同时处理几个请求的 Web 服务器，你会比预想中更早看到 `SQLITE_BUSY` 错误。\n\nWAL 模式改变了这一点。\n\n## WAL 实际上做了什么\n\n预写日志把模型反了过来。写者不再原地修改主数据库文件，而是把已提交的页追加到一个以 `-wal` 结尾的单独文件中。读者继续读取主文件，同时也会查看 WAL，找到所需页的较新版本。\n\n结果是：一个写者和任意数量的读者可以在同一时刻活动。每个读者看到的是自己事务开始时的一致快照，写者则忙着往 WAL 里追加内容，不会碰到读者正在看的数据。\n\n`PRAGMA journal_mode=WAL;` [...] 这一条 pragma 就能切换数据库的模式。这个模式是持久的：它保存在文件头里，之后的每个连接都会自动使用 WAL。你不需要在每个连接上执行它，只要在创建数据库时（或在迁移脚本里）执行一次即可。\n\n这条 pragma 会返回新的模式。如果返回 `wal`，就说明设置成功了。如果返回别的值，很可能是文件系统不支持共享内存（下文会详细说明）。\n\n## 开启与验证\n\n你随时可以确认当前的模式：\n\n`PRAGMA journal_mode=WAL; PRAGMA journal_mode; CREATE TABLE messages (id INTEGER PRIMARY KEY, body TEXT); INSERT INTO messages (body) VALUES ('hello'), ('world'); SELECT * FROM messages;` [...] \n# 常见问题\n## SQLite 中如何开启 WAL 模式？\n执行一次 `PRAGMA journal_mode=WAL;` 即可。这个设置是持久的：它保存在数据库文件头里，所以之后的连接都会自动使用 WAL。你不需要在每个连接上设置它。执行成功时，这条 pragma 会返回新的模式（`wal`）。\n\n### WAL 模式支持并发写入吗？\n\n不支持。SQLite 仍然让写入逐个进行，同一时间只有一个写者能持有写锁。WAL 改变的是：读者不再阻塞写者，写者也不再阻塞读者。对大多数应用来说，真正的瓶颈正是这一点。\n\n### -wal 和 -shm 文件是什么？\n\n`-wal` 文件保存已经提交、但还没合并回主数据库的改动。`-shm` 文件是一个很小的共享内存索引，帮助各个连接快速找到 WAL 里的页。两者都会自动重新创建，但如果你要复制数据库，就必须把它们一起复制，或者使用备份 API。",
+                "raw_content": null,
+                "published_date": "Sun, 03 May 2026 00:00:00 GMT",
+                "id": "94f1b5-00"
+              },
+              {
+                "url": "https://openvela.csdn.net/69c4b1e80a2f6a37c59a971d.html",
+                "title": "SQLite WAL模式终极指南：如何显著提升数据库并发性能的完整教程_贾霓立Delightful-openvela",
+                "score": 0.8467045,
+                "content": "# SQLite WAL模式终极指南：如何显著提升数据库并发性能的完整教程\n## 一、什么是WAL模式？为什么它能提升性能？\nWAL（Write-Ahead Logging）是SQLite 3.7.0版本引入的一种日志模式，它改变了传统的回滚日志（Rollback Journal）机制，通过将写操作先写入日志文件再同步到数据库，实现了读写操作的并行执行。\n#### WAL模式的核心优势\n- 读写并行：读操作可以直接从数据库文件读取，而写操作仅需要修改WAL文件，避免了传统模式下的写阻塞读问题\n- 减少I/O操作：WAL采用顺序写入方式，比传统模式的随机I/O更高效\n- 原子提交：通过WAL文件的提交机制，确保事务的原子性和一致性\n- 自动检查点：当WAL文件达到一定大小（默认1000页）时，自动将修改同步到数据库文件 [...] \n\n## 二、WAL模式的工作原理\nWAL模式通过维护一个单独的WAL文件（-wal后缀）和一个共享内存区域（-shm后缀）来实现其功能。当启用WAL模式后：\n\n1.\\ 写入流程 ：所有写操作首先追加到WAL文件末尾，而不是直接修改数据库文件 2. 读取流程 ：读操作会结合数据库文件和WAL文件的内容，构建一个一致性的视图 3. 检查点机制\\\\：当WAL文件达到设定大小或手动触发时，将WAL中的修改合并到数据库文件\n\nSQLite在`src/wal.h`中定义了WAL模式的核心结构和接口，包括WAL连接管理、帧操作和检查点控制等功能。\n\n### 三、如何启用和配置WAL模式\n\n启用WAL模式非常简单，只需执行一条SQL命令。以下是完整的启用和配置流程：\n\n#### 1. 启用WAL模式\n\n`PRAGMA journal_mode=WAL;`\n\n执行成功后，SQLite会返回`wal`，表示已成功切换到WAL模式。此设置仅对当前连接有效，若要永久生效，需在每次连接数据库后执行该命令。 [...] \n## 八、常见问题解答\n#### Q1: 启用WAL模式后，数据库文件大小没有变化？\n\nA: WAL模式下，写入操作首先记录在WAL文件中，只有在检查点时才会合并到数据库文件。可通过`PRAGMA wal_checkpoint;`手动触发合并。\n\n#### Q2: WAL模式是否支持所有SQLite功能？\n\nA: 大部分功能都支持，但某些特殊操作如`VACUUM`会暂时切换回回滚日志模式，操作完成后自动恢复。\n\n#### Q3: 如何判断当前数据库是否使用WAL模式？\n\nA: 执行`PRAGMA journal_mode;`命令，返回`wal`表示当前使用WAL模式。\n\n### 总结\n\nWAL模式是提升SQLite并发性能的关键特性，通过将写操作重定向到顺序写入的WAL文件，实现了读写并行，显著降低了锁竞争。正确配置和使用WAL模式，可以使SQLite在高并发场景下表现出色。开发者应根据应用需求合理调整检查点策略、同步级别和事务大小，以充分发挥WAL模式的优势。",
+                "raw_content": null,
+                "published_date": "Sat, 28 Feb 2026 00:00:00 GMT",
+                "id": "4bf525-01"
+              },
+              {
+                "url": "https://cloud.tencent.com/developer/article/2438300",
+                "title": "Sqlite使用WAL模式指南-腾讯云开发者社区-腾讯云",
+                "score": 0.8435088,
+                "content": "# Sqlite使用WAL模式指南\n* 同步WAL文件和数据库文件的行为被称为checkpoint（检查点），它由SQLite自动执行，默认是在WAL文件积累到1000页修改的时候；当然，在适当的时候，也可以手动执行checkpoint，SQLite提供了相关的接口。执行checkpoint之后，WAL文件会被清空。\n* 在读的时候，SQLite将在WAL文件中搜索，找到最后一个写入点，记住它，并忽略在此之后的写入点（这保证了读写和读读可以并行执行）；随后，它确定所要读的数据所在页是否在WAL文件中，如果在，则读WAL文件中的数据，如果不在，则直接读数据库文件中的数据。\n* 在写的时候，SQLite将之写入到WAL文件中即可，但是必须保证独占写入，因此写写之间不能并行执行。\n* WAL在实现的过程中，使用了共享内存技术，因此，所有的读写进程必须在同一个机器上，否则，无法保证数据一致性。 [...] \n* DELETE：这是默认模式。在这种模式下，日志文件（也称为回滚日志）在每个事务结束时都会被删除。\n* TRUNCATE：与 DELETE模式类似，但是在事务结束时，日志文件不是被删除，而是被截断为零长度。这种模式的性能通常比 DELETE 模式稍好一些。\n* PERSIST：在这种模式下，日志文件在事务结束时不会被删除或截断。相反，它会被保留并用于下一个事务。这种模式的性能通常比TRUNCATE 模式稍好一些。但是PERSIST可能会影响secure\\_delete的设置。\n* MEMORY：在这种模式下，日志文件被存储在内存中，而不是在磁盘上。这种模式的性能最好，但是如果系统崩溃，所有未提交的事务都会丢失。\n* WAL：这是 Write-Ahead Logging 模式。在这种模式下，所有的更改首先被写入到一个单独的日志文件（WAL文件），然后在事务提交时被写入到主数据库文件。这种模式提供了最好的并发性能。",
+                "raw_content": null,
+                "published_date": null,
+                "id": "7e4d49-02"
+              },
+              {
+                "url": "https://databasesample.com/blog/sqlite-wal-mode-explained-readers-writers-checkpoints-and-files",
+                "title": "SQLite WAL Mode Explained: Readers, Writers, Checkpoints and Files",
+                "score": 0.8398654,
+                "content": "# SQLite WAL Mode Explained: Readers, Writers, Checkpoints and Files\nIn WAL (write-ahead log) mode, SQLite appends changed pages to a separate `-wal` file instead of overwriting the database file at commit time. Readers and one writer then stop blocking each other, but two writers still cannot work at once. In exchange you take on three duties: let checkpoints finish, which means keeping read transactions short; never treat the `.db` file alone as the whole database; and choose the `synchronous` level on purpose. Switch it on with `PRAGMA journal_mode = WAL`.",
+                "raw_content": null,
+                "published_date": "Thu, 03 Dec 2026 09:48:00 GMT",
+                "id": "fa2579-03"
+              },
+              {
+                "url": "https://dpkdb.com/article/what-is-wal-mode-in-sqlite-and-when-should-i-use-it",
+                "title": "What is WAL mode in SQLite, and when should I use it? · DpkDB",
+                "score": 0.83801806,
+                "content": "# What is WAL mode in SQLite, and when should I use it?\nWAL mode is a setting that changes how SQLite saves changes: instead of overwriting the database file directly, it appends them to a separate write-ahead log file and merges them into the database later. The practical result is that reading and writing can happen at the same time, which removes most \"database is locked\" errors between readers and a writer. Use it for almost any application where more than one connection touches the database and the file is on a local disk. [...] \n## The setting is persistent\nThe journal mode is recorded in the database file itself. Set it once and the database is in WAL mode for every connection, in every program and language, including after a restart. You do not need to run the pragma on each connection, though doing so is harmless.\n\nThis also means you can convert an existing application without changing its code: stop it, run the pragma once from the `sqlite3` shell, start it again.",
+                "raw_content": null,
+                "published_date": "Mon, 12 Oct 2026 09:00:00 GMT",
+                "id": "c17c54-04"
+              }
+            ],
+            "response_time": 0.54,
+            "request_id": "6c716824-f4d5-48a1-8bf3-609744324235"
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "hits",
+    "count": 5
+  }
+}

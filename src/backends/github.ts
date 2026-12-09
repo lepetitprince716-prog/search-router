@@ -33,8 +33,10 @@ const PROJECT_WORDS = [
   ...["github", "gitlab", "repo", "repos", "repository", "repositories", "library", "libraries", "lib", "libs", "package", "packages"],
   ...["module", "modules", "crate", "crates", "sdk", "sdks", "framework", "frameworks", "project", "projects", "tool", "tools"],
   ...["opensource", "open-source", "implementation", "implementations", "开源", "库", "框架"],
+  ...["的", "在", "上", "里", "中", "是", "了", "吗", "呢", "啊", "吧", "找", "给", "要", "我"],
   ...["best", "good", "top", "popular", "simple", "easy", "fast", "lightweight", "find", "finding", "looking", "look", "need", "want"],
   ...["recommend", "recommended", "recommendation", "recommendations", "use", "using", "used", "write", "writing", "written"],
+  ...["where", "locate", "point", "give", "show", "get", "tell", "itself", "themselves", "official", "original", "canonical", "upstream", "maintained", "actual"],
 ];
 // Words around an error text that say what the person is doing.
 const ISSUE_WORDS = [...["get", "gets", "getting", "got", "fix", "fixing", "fixed", "solve", "solved", "solution", "trying", "tried"], ...["github", "issue", "issues"]];
@@ -44,6 +46,19 @@ const ISSUE_FILLER = new Set([...STOPWORDS, ...ISSUE_WORDS]);
 const OPERATOR = /^(?:AND|OR|NOT)$/;
 const QUALIFIER = /^-?(?:language|topic|user|org|repo|stars|forks|in|license|created|pushed|updated|is|state|label|author|archived|fork):\S+$/i;
 const PAIR_BEFORE_FOR_TO = new Set(["tool", "tools", "cli", "plugin", "plugins", "extension", "extensions"]);
+const SOURCE_NOUN = new Set(["code", "tree", "repo", "repos", "repository", "repositories"]);
+const EXCLUSION_START = /^(?:rather\s+than\b|instead\s+of\b|not\b|without\b|except\b|不要|不是|而非|而不是|别给|别要)/i;
+const COMPARISON_CLAUSE = /^(?:between\b|for\s+a\s+comparison\s+with\b|compar(?:ing|ed\s+to|ed\s+with)\b|unlike\b|我?在?比较|我?在?对照|我?在?对比|我?用.+做比较|不同于|相比)/i;
+const REPO_LOOKUP_CUE = /\b(?:github|gitlab|repo(?:s|sitory|sitories)?|upstream)\b|仓库|主库|上游|源码/i;
+const CJK_RUN = /^[\u3400-\u4dbf\u4e00-\u9fff]+$/;
+const CJK_AFFIX_PREFIX = /^(?:请帮我找|帮我找一下|帮我找|想找的是|我想找|请给我|找一下|找一个|请找|想找|想要|给我|请问|有没有|有什么|官方的|上游的|开源的|主仓库|源码仓库|官方仓库|开源项目|源代码|仓库|主库|源码|上游|官方|正式|原始|开源|维护|开发|推荐|一个|一种|的)/;
+const CJK_AFFIX_SUFFIX = /(?:是哪一个|哪一个|是哪个|在哪里|在哪|哪个|哪儿|源代码|主仓库|源码仓库|官方仓库|开源项目|主库|仓库|源码|上游|官方|开源|本身|自身|地址|链接|页面|网页|项目|工程|工具|插件|框架|引擎|命令|编辑器|维护|开发|实现|的|吗|呢|啊|吧)$/;
+const GENERIC_STACK = new Set([
+  "python", "rust", "go", "golang", "java", "javascript", "js", "typescript", "ts", "c", "c++", "cpp", "csharp",
+  "ruby", "php", "swift", "kotlin", "scala", "zig", "lua", "perl", "shell", "bash", "sql", "html", "css",
+  "vue", "react", "svelte", "angular", "node", "nodejs", "deno", "bun", "linux", "windows", "macos", "android", "ios",
+  "docker", "kubernetes", "k8s",
+]);
 
 interface Shaping {
   filler: ReadonlySet<string>;
@@ -52,12 +67,57 @@ interface Shaping {
   phrases: boolean;
 }
 
-function wordsOf(token: string): string[] {
+function wordsOf(token: string, stripPossessive = false): string[] {
   return token
     .replace(/[()[\]{}<>,;!?`:]/g, " ")
     .split(/\s+/)
-    .map((word) => word.replace(/^[-']+|['.]+$/g, ""))
+    .map((word) => {
+      const trimmed = word.replace(/^[-'’]+|['’.]+$/g, "");
+      return stripPossessive ? trimmed.replace(/['’]s$/i, "") : trimmed;
+    })
     .filter((word) => word !== "" && !OPERATOR.test(word));
+}
+
+function stripCjkAffixes(token: string): string {
+  let out = token;
+  for (let guard = 0; guard < 8 && out !== ""; guard += 1) {
+    const next = out.replace(CJK_AFFIX_PREFIX, "").replace(CJK_AFFIX_SUFFIX, "");
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
+
+function prepareRepoQuery(query: string): string {
+  const quotes: string[] = [];
+  const masked = query.replace(/"[^"]+"/g, (m) => {
+    const idx = quotes.push(m) - 1;
+    return ` \u0000${idx}\u0000 `;
+  });
+
+  const keptClauses: { text: string; comparison: boolean }[] = [];
+  for (const raw of masked.split(/(?:[，。；？！,;\?!\n]+|\.(?=\s|$))/)) {
+    const trimmed = raw.trim();
+    if (trimmed === "" || EXCLUSION_START.test(trimmed)) continue;
+    const positive = trimmed
+      .replace(/(?:\s+(?:rather\s+than|instead\s+of)\b|\s+not\s+(?:a|an|the|its|their|my|your|for)\b).*$/i, "")
+      .replace(/(?:不要|而不是|而非).*$/, "")
+      .trim();
+    if (positive === "") continue;
+    keptClauses.push({ text: positive, comparison: COMPARISON_CLAUSE.test(positive) });
+  }
+
+  const nonComparison = keptClauses.filter((c) => !c.comparison);
+  const chosen = nonComparison.length > 0 ? nonComparison : keptClauses;
+  const joined = chosen.length > 0 ? chosen.map((c) => c.text).join(" ") : masked;
+
+  // Separate CJK punctuation and CJK<->Latin boundaries outside quoted phrases so GitHub's AND search sees clean terms.
+  const separated = joined
+    .replace(/[、（）【】《》“”‘’：]/g, " ")
+    .replace(/([\u3400-\u4dbf\u4e00-\u9fff])([A-Za-z0-9])/g, "$1 $2")
+    .replace(/([A-Za-z0-9])([\u3400-\u4dbf\u4e00-\u9fff])/g, "$1 $2");
+
+  return separated.replace(/\u0000(\d+)\u0000/g, (_, idx) => quotes[Number(idx)] ?? "");
 }
 
 /**
@@ -65,8 +125,9 @@ function wordsOf(token: string): string[] {
  * (the original words stay when nothing else would be left); text a person pasted is made safe for the query syntax
  * (colons, brackets, stray quotes, AND/OR/NOT), and the result fits the 256-character limit.
  */
-function shape(query: string, shaping: Shaping): string {
-  const tokens = query.match(/"[^"]+"|[^\s"]+/g) ?? [];
+function shape(query: string, shaping: Shaping, repoMode = false): string {
+  const input = repoMode ? prepareRepoQuery(query) : query;
+  const tokens = input.match(/"[^"]+"|[^\s"]+/g) ?? [];
   const cleaned: string[] = [];
   const kept: string[] = [];
   for (let i = 0; i < tokens.length; i += 1) {
@@ -78,17 +139,46 @@ function shape(query: string, shaping: Shaping): string {
     }
     const lower = token.toLowerCase();
     const next = tokens[i + 1]?.toLowerCase();
-    if (shaping.phrases && ((lower === "open" && next === "source") || (lower === "implementation" && next === "of") || (PAIR_BEFORE_FOR_TO.has(lower) && (next === "for" || next === "to")))) {
+    if (
+      shaping.phrases &&
+      ((lower === "open" && next === "source") ||
+        (lower === "implementation" && next === "of") ||
+        (lower === "source" && next !== undefined && SOURCE_NOUN.has(next)) ||
+        ((lower === "point" || lower === "give") && next === "me") ||
+        (lower === "link" && next === "to") ||
+        ((lower === "looking" || lower === "search") && next === "for") ||
+        (PAIR_BEFORE_FOR_TO.has(lower) && (next === "for" || next === "to")))
+    ) {
       i += 1;
       continue;
     }
-    for (const word of wordsOf(token)) {
+    for (const word of wordsOf(token, repoMode)) {
       cleaned.push(word);
+      if (repoMode && CJK_RUN.test(word)) {
+        if (shaping.filler.has(word)) continue;
+        const core = stripCjkAffixes(word);
+        if (core !== "" && !shaping.filler.has(core)) kept.push(core);
+        continue;
+      }
       if (!shaping.filler.has(word.toLowerCase())) kept.push(word);
     }
   }
+
+  let selected = kept.length > 0 ? kept : cleaned;
+  // On explicit repo lookups that already name a non-language Latin project, drop stray Chinese prose so GitHub's
+  // strict AND matching does not fail on English-only repositories.
+  if (repoMode && REPO_LOOKUP_CUE.test(query)) {
+    const hasNamedLatin = selected.some(
+      (w) => !w.startsWith('"') && !QUALIFIER.test(w) && /[A-Za-z]/.test(w) && !GENERIC_STACK.has(w.toLowerCase()),
+    );
+    if (hasNamedLatin && selected.some((w) => !w.startsWith('"') && CJK_RUN.test(w))) {
+      const latinOnly = selected.filter((w) => w.startsWith('"') || !CJK_RUN.test(w));
+      if (latinOnly.length > 0) selected = latinOnly;
+    }
+  }
+
   let text = "";
-  for (const word of (kept.length > 0 ? kept : cleaned).slice(0, shaping.maxTerms)) {
+  for (const word of selected.slice(0, shaping.maxTerms)) {
     const next = text === "" ? word : `${text} ${word}`;
     if (next.length <= MAX_TEXT_CHARS) {
       text = next;
@@ -102,7 +192,7 @@ function shape(query: string, shaping: Shaping): string {
 
 /** The words of a "find me a project" query: `open source rust crate for parsing toml` becomes `rust parsing toml`. */
 export function githubRepoText(query: string): string {
-  return shape(query, { filler: REPO_FILLER, maxTerms: REPO_TERMS, phrases: true });
+  return shape(query, { filler: REPO_FILLER, maxTerms: REPO_TERMS, phrases: true }, true);
 }
 
 /** The words of an error text, made safe for the query syntax and cut to what GitHub accepts. */
@@ -128,16 +218,20 @@ function numberOf(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
-export function parseGithubResults(flavor: Flavor, value: unknown, limit: number): RawHit[] | null {
+export function parseGithubResults(flavor: Flavor, value: unknown, limit: number, options?: { demoteForks?: boolean }): RawHit[] | null {
   const items = (value as { items?: unknown } | null)?.items;
   if (!Array.isArray(items)) return null;
-  const out: RawHit[] = [];
+  const demoteForks = flavor === "repositories" && options?.demoteForks !== false;
+  const primary: RawHit[] = [];
+  const forks: RawHit[] = [];
   for (const item of objectsIn(items)) {
     const raw = flavor === "repositories" ? repositoryHit(item) : issueHit(item);
-    if (raw !== null) out.push(raw);
-    if (out.length >= limit * 2) break;
+    if (raw === null) continue;
+    if (demoteForks && item.fork === true) forks.push(raw);
+    else primary.push(raw);
+    if (!demoteForks && primary.length >= limit * 2) break;
   }
-  return out;
+  return demoteForks ? [...primary, ...forks].slice(0, limit * 2) : primary;
 }
 
 function snippetOf(facts: readonly string[], text: string): string {
@@ -148,7 +242,12 @@ function repositoryHit(item: Record<string, unknown>): RawHit | null {
   const stars = numberOf(item.stargazers_count);
   const pushed = typeof item.pushed_at === "string" ? item.pushed_at : item.updated_at;
   const language = textOf(item.language);
-  const facts = [...(stars !== null ? [`${stars} stars`] : []), ...(language !== "" ? [language] : []), ...(typeof pushed === "string" ? [`last push ${pushed.slice(0, 10)}`] : [])];
+  const facts = [
+    ...(stars !== null ? [`${stars} stars`] : []),
+    ...(language !== "" ? [language] : []),
+    ...(item.fork === true ? ["fork"] : []),
+    ...(typeof pushed === "string" ? [`last push ${pushed.slice(0, 10)}`] : []),
+  ];
   return { title: item.full_name, url: item.html_url, snippet: snippetOf(facts, textOf(item.description)), date: pushed };
 }
 
@@ -201,7 +300,7 @@ async function githubSearch(flavor: Flavor, id: string, req: SearchRequest, sign
   if (reply.status < 200 || reply.status >= 300) return githubFailure(reply) ?? classifyHttp(reply);
   const body = parseJsonBody(reply.text);
   if (body.type !== "ok") return body;
-  const raw = parseGithubResults(flavor, body.value, req.maxResults);
+  const raw = parseGithubResults(flavor, body.value, req.maxResults, { demoteForks: !/\bfork:\S+/i.test(req.query) });
   if (raw === null) return { type: "failed", transient: true, detail: "unexpected result shape" };
   const hits = makeHits(raw, id, req.maxResults, req.site);
   return hits.length === 0 ? { type: "empty" } : { type: "hits", hits };

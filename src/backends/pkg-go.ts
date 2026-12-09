@@ -24,7 +24,10 @@ function countOf(value: unknown): number | null {
 }
 
 export function parsePkgGoResults(value: unknown, limit: number): RawHit[] | null {
-  const items = (value as { items?: unknown } | null)?.items;
+  const body = value as { items?: unknown; total?: unknown } | null;
+  // Recorded 2026-12-08: a query nothing matches is answered `{"items": null, "total": 0}`.
+  if (body?.items === null && body.total === 0) return [];
+  const items = body?.items;
   if (!Array.isArray(items)) return null;
   const out: RawHit[] = [];
   for (const item of objectsIn(items)) {

@@ -1,22 +1,51 @@
 import { describe, expect, test } from "bun:test";
 import { makeHit, makeHits, toIsoDate } from "./hit.ts";
 
+// synthetic: date spellings and impossible calendar dates written to exercise toIsoDate, not copied from a service answer
 describe("toIsoDate", () => {
   test.each([
     ["2026-03-04", "2026-03-04"],
     ["2026-03-04T10:20:30Z", "2026-03-04"],
+    ["2026-03-04T00:00:00+08:00", "2026-03-04"],
+    ["2024-02-29", "2024-02-29"],
     ["Mar 4, 2026", "2026-03-04"],
+    ["2026/3/4", "2026-03-04"],
+    ["Wed, 04 Mar 2026 23:30:00 -0500", "2026-03-05"],
     ["", null],
     ["yesterday", null],
     ["2026-13-45", null],
+    ["2025-02-29", null],
+    ["2025-02-31T10:20:30Z", null],
+    ["2025-02-31", null],
+    ["Feb 31, 2025", null],
+    ["02/31/2025", null],
+    ["3", null],
+    ["2026", null],
     [undefined, null],
     [null, null],
     [5, null],
   ] as [unknown, string | null][])("%p -> %p", (input, out) => {
     expect(toIsoDate(input)).toBe(out);
   });
+
+  test("parses an unzoned calendar date in UTC under TZ=Asia/Shanghai", () => {
+    const run = Bun.spawnSync(
+      [process.execPath, "-e", `
+        import { toIsoDate } from "./hit.ts";
+        console.log(JSON.stringify([
+          new Date("2026-03-04T00:00:00Z").getTimezoneOffset(),
+          toIsoDate("Mar 4, 2026"),
+        ]));
+      `],
+      { cwd: import.meta.dir, env: { TZ: "Asia/Shanghai" } },
+    );
+    expect(run.exitCode).toBe(0);
+    expect(JSON.parse(run.stdout.toString())).toEqual([-480, "2026-03-04"]);
+  });
 });
 
+// synthetic: hostile and malformed result text (markup, hidden spans, zero-width characters, a 900 character snippet) and unusable addresses,
+// not copied from a service answer
 describe("makeHit", () => {
   test("normalises and truncates", () => {
     const h = makeHit({ title: "  A \n title ", url: "https://e.com/a", snippet: "x".repeat(900), date: "2026-01-02T00:00:00Z" }, "b")!;

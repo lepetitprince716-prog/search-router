@@ -1,0 +1,8 @@
+#!/bin/sh
+# Before a commit: nothing private and no secret in what is staged, then the fast tier of ./check.
+set -eu
+cd "$(git --no-replace-objects rev-parse --show-toplevel)"
+python3 -B tools/privacy_scan.py --identity --staged
+sh tools/secret_scan.sh ignore-check --index
+sh tools/secret_scan.sh staged
+exec ./check fast

@@ -10,6 +10,7 @@ import { parseSemanticScholarResults } from "./semantic-scholar.ts";
 import { parseTavilyResults } from "./tavily-shared.ts";
 import { parseYouResults } from "./you.ts";
 
+// synthetic: array elements that are not objects, mixed with one well-formed item (GOOD carries the field names of every adapter below)
 // Every item of a response array is checked before its fields are read: a null, number, string or nested
 // array among the results is dropped and the usable items still come through.
 const JUNK = [null, 5, "text", [1, 2], undefined, true];
@@ -45,12 +46,16 @@ describe("array elements that are not objects", () => {
   test("junk items do not use up the limit", () => {
     expect(urls(parseTavilyResults({ results: [...JUNK, ...JUNK, GOOD] }, 1))).toEqual(["https://e.com/a"]);
   });
+  // guessed (not recorded): a Parallel extract result with `full_content`, as the header comment of read/parallel-fetch.ts gives it; the null
+  // result is synthetic
   test("the fetch reader", () => {
     expect(parseParallelFetch({ results: [null, { title: "T", full_content: "body" }] }, "https://e.com")).toMatchObject({ type: "page", page: { text: "body" } });
     expect(parseParallelFetch({ results: [null] }, "https://e.com")).toMatchObject({ type: "rejected" });
   });
 });
 
+// guessed (not recorded): arXiv's in-band error entry as the feed parser in arxiv.ts reads it (the API manual named in arxiv.ts is
+// https://info.arxiv.org/help/api/user-manual.html)
 test("arxiv's in-band error entry is about the query: rejected, no cooldown", () => {
   const feed = `<feed><entry><id>http://arxiv.org/api/errors#bad</id><title>Error</title><summary>incorrect syntax</summary></entry></feed>`;
   expect(parseArxivFeed(feed, null)).toMatchObject({ type: "rejected" });

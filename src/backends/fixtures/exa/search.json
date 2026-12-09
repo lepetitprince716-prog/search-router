@@ -1,0 +1,98 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "exa",
+  "case": "search",
+  "input": "sqlite wal mode",
+  "keys": [
+    "EXA_API_KEY"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://api.exa.ai/search",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "body": {
+          "query": "sqlite wal mode",
+          "type": "lite",
+          "numResults": 5,
+          "contents": {
+            "highlights": {
+              "maxCharacters": 500
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "json": {
+            "requestId": "10757dafd68811d61973b6bbbe344085",
+            "resolvedSearchType": "",
+            "results": [
+              {
+                "id": "https://www.sqlite.org/wal.html",
+                "title": "Write-Ahead Logging",
+                "url": "https://www.sqlite.org/wal.html",
+                "highlights": [
+                  "There are advantages and disadvantages to using WAL instead of a rollback journal. Advantages include:\n\n1. WAL is significantly faster in most scenarios. \n2. WAL provides more concurrency as readers do not block writers and a writer does not block readers. Reading and writing can proceed concurrently.\n\n...\n\nDisk I/O operations tends to be more sequential using WAL.\n\n...\n\n1.\n\n...\n\nThe traditional rollback journal works by writing a copy of the original unchanged database content into a separate rollback journal file and then writing changes directly into the database file. In the event of a crash or ROLLBACK, the original content contained in the rollback journal is played back into the database file to revert the database file to its original state. The COMMIT occurs when the rollback journal is deleted.\n\nThe WAL approach inverts this. The original content is preserved in the database file and the changes are appended into a separate WAL file. A COMMIT occurs when a special record indicating a commit is appended to the WAL. Thus a COMMIT can happen without ever writing to the original database, which allows readers to continue operating from the original unaltered database while changes are simultaneously being committed into the WAL. Multiple transactions can be appended to the end of a single WAL file.\n\n...\n\nAn SQLite database connection defaults to journal_mode=DELETE. To convert to WAL mode, use the following pragma:\n\n> ```\n> PRAGMA journal_mode=WAL;\n\n...\n\n\"."
+                ]
+              },
+              {
+                "id": "https://sqlite.org/isolation.html",
+                "title": "Isolation In SQLite",
+                "url": "https://sqlite.org/isolation.html",
+                "highlights": [
+                  "It can do this because changes do not overwrite the original database file, but rather go into the separate write-ahead log file. ... Any write transactions that commit while the read transaction is active are still invisible to the read transaction,"
+                ]
+              },
+              {
+                "id": "https://til.simonwillison.net/sqlite/enabling-wal-mode",
+                "title": "Enabling WAL mode for SQLite database files | Simon Willison’s TILs",
+                "url": "https://til.simonwillison.net/sqlite/enabling-wal-mode",
+                "highlights": [
+                  "I asked some clarifying questions on the SQLite forum and learned that WAL is actually a\n\n...\n\nThis means that turning on WAL is a thing you can do directly to a database file!\n\nHere's the incantation:\n\n```\nsqlite3 github.db 'PRAGMA journal_mode=WAL;'"
+                ],
+                "image": "https://s3.amazonaws.com/til.simonwillison.net/f794406df2c94ed2e5eb683c0a43be8b.jpg"
+              },
+              {
+                "id": "https://fly.io/blog/sqlite-internals-wal/",
+                "title": "How SQLite Scales Read Concurrency",
+                "url": "https://fly.io/blog/sqlite-internals-wal/",
+                "highlights": [
+                  "This append-only approach gives us an interesting property. The state of the database can be reconstructed at any point in time simply by using\n\n...\n\nIt also means that write transactions can occur without interfering with in-progress read transactions."
+                ]
+              },
+              {
+                "id": "https://www.sqlite.org/walformat.html",
+                "title": "WAL-mode File Format",
+                "url": "https://www.sqlite.org/walformat.html",
+                "highlights": [
+                  "## 1.2.\n\n...\n\nThe write-ahead log or \"wal\" file is a roll-forward journal that records transactions that have been committed but not yet applied to the main database. Details on the format of the wal file are described in the WAL format subsection of the"
+                ]
+              }
+            ],
+            "searchTime": 147.2,
+            "costDollars": {
+              "total": 0.004,
+              "search": {
+                "neural": 0.004
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "hits",
+    "count": 5
+  }
+}

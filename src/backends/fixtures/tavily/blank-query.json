@@ -1,0 +1,45 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "tavily",
+  "case": "blank-query",
+  "input": " ",
+  "keys": [
+    "TAVILY_API_KEY"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "body": {
+          "query": " ",
+          "max_results": 5,
+          "include_published_date": true,
+          "search_depth": "basic",
+          "topic": "general"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "json": {
+            "detail": {
+              "error": "Query is missing."
+            }
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "rejected"
+  }
+}

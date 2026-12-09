@@ -14,9 +14,12 @@ const reply = (status: number, json: unknown, headers: Record<string, string> = 
   json,
 });
 
+// guessed (not recorded): the current error envelope {error: {code, message}} with snake_case codes assumed from https://aistudio.google.com/docs/api-errors; none of these errors is provoked on purpose, and the message is a placeholder.
 const snake = (status: number, code: string, message = "synthetic message", headers: Record<string, string> = {}) =>
   reply(status, { error: { code, message } }, headers);
 
+// guessed (not recorded): the legacy numeric envelope (status RESOURCE_EXHAUSTED, QuotaFailure and RetryInfo details); which envelope /v1beta/decisions sends on a 429 is not documented (https://aistudio.google.com/docs/rate-limits),
+// and a limit is not provoked on purpose. The quota ids, the metric and the limit value are assumed.
 const legacy = (quotaId: string | null, retryDelay: string | null, headers: Record<string, string> = {}) => {
   const details: unknown[] = [];
   if (quotaId !== null) {
@@ -63,6 +66,7 @@ describe("geminiFailure, current snake_case envelope", () => {
   });
 
   test("a content-block code on another status, or another 400 code, is not a content block", () => {
+    // synthetic: a content-block code on a 500, and two 400 codes that are not content blocks, to see that only a 400 with a content-block code is blocked.
     expect(geminiFailure(snake(500, "safety"), NOW)).toMatchObject({ type: "failed", transient: true });
     expect(geminiFailure(snake(400, "invalid_request"), NOW)).toMatchObject({ type: "rejected" });
     expect(geminiFailure(snake(400, "failed_precondition"), NOW)).toMatchObject({ type: "rejected" });
@@ -109,12 +113,14 @@ describe("geminiFailure, legacy numeric envelope", () => {
   });
 
   test("retryDelay wins over Retry-After; without it Retry-After is used", () => {
+    // synthetic: a reply with both a retryDelay and a Retry-After header, and one with only the header, to see which wins.
     const perMinute = "GenerateRequestsPerMinutePerProjectPerModel-FreeTier";
     expect(geminiFailure(legacy(perMinute, "29s", { "retry-after": "90" }), NOW)).toMatchObject({ retryAfterMs: 29_000 });
     expect(geminiFailure(legacy(perMinute, null, { "retry-after": "90" }), NOW)).toMatchObject({ type: "throttled", retryAfterMs: 90_000 });
   });
 
   test("a per-day quota id is quota until the next Pacific midnight, even with a short retryDelay", () => {
+    // synthetic: a per-day quota id with a short retryDelay, to see the quota id win.
     expect(geminiFailure(legacy("GenerateRequestsPerDayPerProjectPerModel-FreeTier", "5s"), NOW)).toMatchObject({
       type: "quota",
       resumeAt: NEXT_PACIFIC_MIDNIGHT,
@@ -122,11 +128,13 @@ describe("geminiFailure, legacy numeric envelope", () => {
   });
 
   test("RESOURCE_EXHAUSTED without quota ids is throttled", () => {
+    // synthetic: a 429 without any QuotaFailure detail, with and without a retryDelay.
     expect(geminiFailure(legacy(null, null), NOW)).toMatchObject({ type: "throttled", retryAfterMs: null });
     expect(geminiFailure(legacy(null, "7s"), NOW)).toMatchObject({ type: "throttled", retryAfterMs: 7000 });
   });
 
   test("a legacy 400 is a client error, and a plain-text 429 follows the generic rules", () => {
+    // guessed (not recorded): a legacy 400 INVALID_ARGUMENT envelope, assumed from the same Google error format. synthetic: a plain-text 429 whose body is not JSON.
     const invalid = reply(400, { error: { code: 400, message: "Invalid JSON payload received.", status: "INVALID_ARGUMENT" } });
     expect(geminiFailure(invalid, NOW)).toMatchObject({ type: "rejected" });
     const plain: HttpReply = { status: 429, headers: new Headers({ "retry-after": "90" }), text: "rate limited", json: undefined };

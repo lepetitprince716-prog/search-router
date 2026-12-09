@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+cd "$(git --no-replace-objects rev-parse --show-toplevel)"
+# When git opened an editor it strips its own comment lines after this hook. The privacy scan writes
+# what the commit will keep to $kept and the secret scan reads that file, so both see the same text;
+# an empty $kept falls back to the whole file, which scans more, never less.
+kept=$(git --no-replace-objects rev-parse --git-path check-commit-msg-kept)
+: >"$kept"
+status=0
+python3 -B tools/privacy_scan.py --message "$1" --as-committed "$kept" || status=1
+[ -s "$kept" ] || kept=$1
+sh tools/secret_scan.sh ignore-check --index || status=1
+sh tools/secret_scan.sh message "$kept" || status=1
+python3 -I -B tools/check_integrity.py --staged --message-file "$1" || status=1
+exit "$status"

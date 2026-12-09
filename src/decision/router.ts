@@ -104,12 +104,13 @@ async function attempt(
   }
   const ts = ctx.now();
   const latencyMs = Math.max(0, ts - started);
-  const settle = (outcome: CallOutcome, cooldown: Outcome | null): void =>
+  const settle = (outcome: CallOutcome, result: Outcome | null): void =>
     settleCall(
       ctx.ledger,
       { id: provider.ledgerId, budget: provider.budget },
       { ts, backend: provider.ledgerId, outcome, latencyMs, cost: 1, queryHash: hashQuery(query) },
-      rest ? cooldown : null,
+      result,
+      { applyCooldown: rest },
     );
 
   let failure: ProviderFailure;

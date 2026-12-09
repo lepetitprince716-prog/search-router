@@ -1,0 +1,438 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "semantic-scholar",
+  "case": "search",
+  "input": "attention is all you need",
+  "keys": [],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://api.semanticscholar.org/graph/v1/paper/search?query=attention+is+all+you+need&limit=10&fields=title%2Cyear%2Curl%2Cabstract%2CpublicationDate",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "json": {
+            "total": 7615,
+            "offset": 0,
+            "next": 10,
+            "data": [
+              {
+                "paperId": "204e3073870fae3d05bcbc2f6a8e263d9b72e776",
+                "url": "https://www.semanticscholar.org/paper/204e3073870fae3d05bcbc2f6a8e263d9b72e776",
+                "title": "Attention is All you Need",
+                "year": 2017,
+                "openAccessPdf": {
+                  "url": "https://arxiv.org/pdf/1706.03762",
+                  "status": "CLOSED",
+                  "license": null,
+                  "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/1706.03762, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+                },
+                "publicationDate": "2017-06-12",
+                "authors": [
+                  {
+                    "authorId": "40348417",
+                    "name": "Ashish Vaswani"
+                  },
+                  {
+                    "authorId": "1846258",
+                    "name": "Noam Shazeer"
+                  },
+                  {
+                    "authorId": "3877127",
+                    "name": "N. Parmar"
+                  },
+                  {
+                    "authorId": "39328010",
+                    "name": "J. Uszkoreit"
+                  },
+                  {
+                    "authorId": "145024664",
+                    "name": "L. Jones"
+                  },
+                  {
+                    "authorId": "19177000",
+                    "name": "Aidan N. Gomez"
+                  },
+                  {
+                    "authorId": "40527594",
+                    "name": "L. Kaiser"
+                  },
+                  {
+                    "authorId": "3443442",
+                    "name": "I. Polosukhin"
+                  }
+                ],
+                "abstract": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks in an encoder-decoder configuration. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles by over 2 BLEU. On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data."
+              },
+              {
+                "paperId": "51c9d4d2f50ac5707c1f889aa97f08350d549132",
+                "url": "https://www.semanticscholar.org/paper/51c9d4d2f50ac5707c1f889aa97f08350d549132",
+                "title": "Attention Is All You Need In Speech Separation",
+                "year": 2020,
+                "openAccessPdf": {
+                  "url": "https://arxiv.org/pdf/2010.13154",
+                  "status": "GREEN",
+                  "license": null,
+                  "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2010.13154, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+                },
+                "publicationDate": "2020-10-25",
+                "authors": [
+                  {
+                    "authorId": "1389581270",
+                    "name": "Cem Subakan"
+                  },
+                  {
+                    "authorId": "34924498",
+                    "name": "Mirco Ravanelli"
+                  },
+                  {
+                    "authorId": "1381145668",
+                    "name": "Samuele Cornell"
+                  },
+                  {
+                    "authorId": "2344831882",
+                    "name": "Mirko Bronzi"
+                  },
+                  {
+                    "authorId": "2693593",
+                    "name": "Jianyuan Zhong"
+                  }
+                ],
+                "abstract": "Recurrent Neural Networks (RNNs) have long been the dominant architecture in sequence-to-sequence learning. RNNs, however, are inherently sequential models that do not allow parallelization of their computations. Transformers are emerging as a natural alternative to standard RNNs, replacing recurrent computations with a multi-head attention mechanism.In this paper, we propose the SepFormer, a novel RNN-free Transformer-based neural network for speech separation. The Sep-Former learns short and long-term dependencies with a multi-scale approach that employs transformers. The proposed model achieves state-of-the-art (SOTA) performance on the standard WSJ0-2/3mix datasets. It reaches an SI-SNRi of 22.3 dB on WSJ0-2mix and an SI-SNRi of 19.5 dB on WSJ0-3mix. The SepFormer inherits the parallelization advantages of Transformers and achieves a competitive performance even when downsampling the encoded representation by a factor of 8. It is thus significantly faster and it is less memory-demanding than the latest speech separation systems with comparable performance."
+              },
+              {
+                "paperId": "b4f9e9130b29754c526c454ab54043b49bdd387d",
+                "url": "https://www.semanticscholar.org/paper/b4f9e9130b29754c526c454ab54043b49bdd387d",
+                "title": "Tensor Product Attention Is All You Need",
+                "year": 2025,
+                "openAccessPdf": {
+                  "url": "",
+                  "status": null,
+                  "license": null,
+                  "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2501.06425, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+                },
+                "publicationDate": "2025-01-11",
+                "authors": [
+                  {
+                    "authorId": "2324068754",
+                    "name": "Yifan Zhang"
+                  },
+                  {
+                    "authorId": "2331256240",
+                    "name": "Yi-Feng Liu"
+                  },
+                  {
+                    "authorId": "2269043785",
+                    "name": "Hui-Zhuo Yuan"
+                  },
+                  {
+                    "authorId": "2342254044",
+                    "name": "Zhen Qin"
+                  },
+                  {
+                    "authorId": "2294673772",
+                    "name": "Yang Yuan"
+                  },
+                  {
+                    "authorId": "2324043551",
+                    "name": "Quanquan Gu"
+                  },
+                  {
+                    "authorId": "1770729",
+                    "name": "A. Yao"
+                  }
+                ],
+                "abstract": "Scaling language models to handle longer input sequences typically necessitates large key-value (KV) caches, resulting in substantial memory overhead during inference. In this paper, we propose Tensor Product Attention (TPA), a novel attention mechanism that uses tensor decompositions to represent queries, keys, and values compactly, substantially shrinking the KV cache size at inference time. By factorizing these representations into contextual low-rank components and seamlessly integrating with Rotary Position Embedding (RoPE), TPA achieves improved model quality alongside memory efficiency. Based on TPA, we introduce the Tensor ProducT ATTenTion Transformer (T6), a new model architecture for sequence modeling. Through extensive empirical evaluation on language modeling tasks, we demonstrate that T6 surpasses or matches the performance of standard Transformer baselines including Multi-Head Attention (MHA), Multi-Query Attention (MQA), Grouped-Query Attention (GQA), and Multi-Head Latent Attention (MLA) across various metrics, including perplexity and a range of established evaluation benchmarks. Notably, TPA's memory efficiency and computational efficiency at decoding stage enables processing longer sequences under fixed resource constraints, addressing a critical scalability challenge in modern language models. Project Page: https://github.com/tensorgi/TPA."
+              },
+              {
+                "paperId": "bb4a9650ca3946c70a7e92007cc61dc0dfd75522",
+                "url": "https://www.semanticscholar.org/paper/bb4a9650ca3946c70a7e92007cc61dc0dfd75522",
+                "title": "Channel Attention Is All You Need for Video Frame Interpolation",
+                "year": 2020,
+                "openAccessPdf": {
+                  "url": "https://doi.org/10.1609/aaai.v34i07.6693",
+                  "status": "GOLD",
+                  "license": null,
+                  "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1609/AAAI.V34I07.6693?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1609/AAAI.V34I07.6693, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+                },
+                "publicationDate": "2020-04-03",
+                "authors": [
+                  {
+                    "authorId": "83500873",
+                    "name": "Myungsub Choi"
+                  },
+                  {
+                    "authorId": "48206011",
+                    "name": "Heewon Kim"
+                  },
+                  {
+                    "authorId": "40030651",
+                    "name": "Bohyung Han"
+                  },
+                  {
+                    "authorId": "2072804831",
+                    "name": "Ning Xu"
+                  },
+                  {
+                    "authorId": "2135837",
+                    "name": "Kyoung Mu Lee"
+                  }
+                ],
+                "abstract": "Prevailing video frame interpolation techniques rely heavily on optical flow estimation and require additional model complexity and computational cost; it is also susceptible to error propagation in challenging scenarios with large motion and heavy occlusion. To alleviate the limitation, we propose a simple but effective deep neural network for video frame interpolation, which is end-to-end trainable and is free from a motion estimation network component. Our algorithm employs a special feature reshaping operation, referred to as PixelShuffle, with a channel attention, which replaces the optical flow computation module. The main idea behind the design is to distribute the information in a feature map into multiple channels and extract motion information by attending the channels for pixel-level frame synthesis. The model given by this principle turns out to be effective in the presence of challenging motion and occlusion. We construct a comprehensive evaluation benchmark and demonstrate that the proposed approach achieves outstanding performance compared to the existing models with a component for optical flow computation."
+              },
+              {
+                "paperId": "fa67ce14393ce96ece7d7732e90f579e23382b21",
+                "url": "https://www.semanticscholar.org/paper/fa67ce14393ce96ece7d7732e90f579e23382b21",
+                "title": "Attention Is All You Need for KV Cache in Diffusion LLMs",
+                "year": 2025,
+                "openAccessPdf": {
+                  "url": "",
+                  "status": null,
+                  "license": null,
+                  "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2510.14973, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+                },
+                "publicationDate": "2025-10-16",
+                "authors": [
+                  {
+                    "authorId": "2364407970",
+                    "name": "Quan Nguyen-Tri"
+                  },
+                  {
+                    "authorId": "2346835688",
+                    "name": "Mukul Ranjan"
+                  },
+                  {
+                    "authorId": "2276491016",
+                    "name": "Zhi-Qiang Shen"
+                  }
+                ],
+                "abstract": "This work studies how to adaptively recompute key-value (KV) caches for diffusion large language models (DLMs) to maximize prediction accuracy while minimizing decoding latency. Prior methods'decoders recompute QKV for all tokens at every denoising step and layer, despite KV states changing little across most steps, especially in shallow layers, leading to substantial redundancy. We make three observations: (1) distant ${\\bf MASK}$ tokens primarily act as a length-bias and can be cached block-wise beyond the active prediction window; (2) KV dynamics increase with depth, suggesting that selective refresh starting from deeper layers is sufficient; and (3) the most-attended token exhibits the smallest KV drift, providing a conservative lower bound on cache change for other tokens. Building on these, we propose ${\\bf Elastic-Cache}$, a training-free, architecture-agnostic strategy that jointly decides ${when}$ to refresh (via an attention-aware drift test on the most-attended token) and ${where}$ to refresh (via a depth-aware schedule that recomputes from a chosen layer onward while reusing shallow-layer caches and off-window MASK caches). Unlike fixed-period schemes, Elastic-Cache performs adaptive, layer-aware cache updates for diffusion LLMs, reducing redundant computation and accelerating decoding with negligible loss in generation quality. Experiments on LLaDA-Instruct, LLaDA-1.5, and LLaDA-V across mathematical reasoning and code generation tasks demonstrate consistent speedups: $8.7\\times$ on GSM8K (256 tokens), and $45.1\\times$ on longer sequences, while consistently maintaining higher accuracy than the baseline. Our method achieves significantly higher throughput ($6.8\\times$ on GSM8K) than existing confidence-based approaches while preserving generation quality, enabling practical deployment of diffusion LLMs."
+              },
+              {
+                "paperId": "b02159650df9813f25db4afd4f094e53bccd526c",
+                "url": "https://www.semanticscholar.org/paper/b02159650df9813f25db4afd4f094e53bccd526c",
+                "title": "[CLS] Attention is All You Need for Training-Free Visual Token Pruning: Make VLM Inference Faster",
+                "year": 2024,
+                "openAccessPdf": {
+                  "url": "",
+                  "status": null,
+                  "license": null,
+                  "disclaimer": "Notice: The following paper fields have been elided by the publisher: {'abstract'}. Paper or abstract available at https://api.unpaywall.org/v2/10.48550/arXiv.2412.01818?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.48550/arXiv.2412.01818, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+                },
+                "publicationDate": null,
+                "authors": [
+                  {
+                    "authorId": "2118051520",
+                    "name": "Qi-Zhe Zhang"
+                  },
+                  {
+                    "authorId": "2292408664",
+                    "name": "Ao-Song Cheng"
+                  },
+                  {
+                    "authorId": "2331417542",
+                    "name": "Ming Lu"
+                  },
+                  {
+                    "authorId": "2333364107",
+                    "name": "Zhi-Yong Zhuo"
+                  },
+                  {
+                    "authorId": "2391997201",
+                    "name": "Min-Qi Wang"
+                  },
+                  {
+                    "authorId": "2268711797",
+                    "name": "Jia-Jun Cao"
+                  },
+                  {
+                    "authorId": "2333442704",
+                    "name": "Shaobo Guo"
+                  },
+                  {
+                    "authorId": "1486411393",
+                    "name": "Qi She"
+                  },
+                  {
+                    "authorId": "2332857566",
+                    "name": "Shang-Hang Zhang"
+                  }
+                ],
+                "abstract": null
+              },
+              {
+                "paperId": "5d5cf18a381a7869715da6c04236c87e7ed566a8",
+                "url": "https://www.semanticscholar.org/paper/5d5cf18a381a7869715da6c04236c87e7ed566a8",
+                "title": "TransMLA: Multi-Head Latent Attention Is All You Need",
+                "year": 2025,
+                "openAccessPdf": {
+                  "url": "",
+                  "status": null,
+                  "license": null,
+                  "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2502.07864, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+                },
+                "publicationDate": "2025-02-11",
+                "authors": [
+                  {
+                    "authorId": "2256983328",
+                    "name": "Fan-Xu Meng"
+                  },
+                  {
+                    "authorId": "2279603034",
+                    "name": "Pin Tang"
+                  },
+                  {
+                    "authorId": "2189014540",
+                    "name": "Xiao-Juan Tang"
+                  },
+                  {
+                    "authorId": "2346477669",
+                    "name": "Zeng-Wei Yao"
+                  },
+                  {
+                    "authorId": "2367145111",
+                    "name": "Xing Sun"
+                  },
+                  {
+                    "authorId": "2257092769",
+                    "name": "Mu-Han Zhang"
+                  }
+                ],
+                "abstract": "In this paper, we present TransMLA, a framework that seamlessly converts any GQA-based pre-trained model into an MLA-based model. Our approach enables direct compatibility with DeepSeek's codebase, allowing these models to fully leverage DeepSeek-specific optimizations such as vLLM and SGlang. By compressing 93% of the KV cache in LLaMA-2-7B, TransMLA achieves a 10.6x inference speedup at an 8K context length while preserving meaningful output quality. Additionally, the model requires only 6 billion tokens for fine-tuning to regain performance on par with the original across multiple benchmarks. TransMLA offers a practical solution for migrating GQA-based models to the MLA structure. When combined with DeepSeek's advanced features, such as FP8 quantization and Multi-Token Prediction, even greater inference acceleration can be realized."
+              },
+              {
+                "paperId": "8974829e4269f5f1800f08603f052b29fa8b26a8",
+                "url": "https://www.semanticscholar.org/paper/8974829e4269f5f1800f08603f052b29fa8b26a8",
+                "title": "Attention is All You Need to Defend Against Indirect Prompt Injection Attacks in LLMs",
+                "year": 2025,
+                "openAccessPdf": {
+                  "url": "",
+                  "status": null,
+                  "license": null,
+                  "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2512.08417, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+                },
+                "publicationDate": "2025-12-09",
+                "authors": [
+                  {
+                    "authorId": "2209945765",
+                    "name": "Yinan Zhong"
+                  },
+                  {
+                    "authorId": "2209882934",
+                    "name": "Qianhao Miao"
+                  },
+                  {
+                    "authorId": "2291606067",
+                    "name": "Yan-Jiao Chen"
+                  },
+                  {
+                    "authorId": "2189520187",
+                    "name": "Jiangyi Deng"
+                  },
+                  {
+                    "authorId": "25784928",
+                    "name": "Yu-Shi Cheng"
+                  },
+                  {
+                    "authorId": "2244587710",
+                    "name": "Wen-Yuan Xu"
+                  }
+                ],
+                "abstract": "Large Language Models (LLMs) have been integrated into many applications (e.g., web agents) to perform more sophisticated tasks. However, LLM-empowered applications are vulnerable to Indirect Prompt Injection (IPI) attacks, where instructions are injected via untrustworthy external data sources. This paper presents Rennervate, a defense framework to detect and prevent IPI attacks. Rennervate leverages attention features to detect the covert injection at a fine-grained token level, enabling precise sanitization that neutralizes IPI attacks while maintaining LLM functionalities. Specifically, the token-level detector is materialized with a 2-step attentive pooling mechanism, which aggregates attention heads and response tokens for IPI detection and sanitization. Moreover, we establish a fine-grained IPI dataset, FIPI, to be open-sourced to support further research. Extensive experiments verify that Rennervate outperforms 15 commercial and academic IPI defense methods, achieving high precision on 5 LLMs and 6 datasets. We also demonstrate that Rennervate is transferable to unseen attacks and robust against adaptive adversaries."
+              },
+              {
+                "paperId": "d48610e731b93dbc1fb7320e25e2d143049a77fb",
+                "url": "https://www.semanticscholar.org/paper/d48610e731b93dbc1fb7320e25e2d143049a77fb",
+                "title": "Attention is all you need to solve chiral superconductivity",
+                "year": 2025,
+                "openAccessPdf": {
+                  "url": "",
+                  "status": null,
+                  "license": null,
+                  "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2509.03683, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+                },
+                "publicationDate": "2025-09-03",
+                "authors": [
+                  {
+                    "authorId": "2268821239",
+                    "name": "Chun-Tse Li"
+                  },
+                  {
+                    "authorId": "25715457",
+                    "name": "T. Ong"
+                  },
+                  {
+                    "authorId": "2309248728",
+                    "name": "Max Geier"
+                  },
+                  {
+                    "authorId": "2268796763",
+                    "name": "Hsin Lin"
+                  },
+                  {
+                    "authorId": "2348074269",
+                    "name": "Liang Fu"
+                  }
+                ],
+                "abstract": "Recent advances on neural quantum states have shown that correlations between quantum particles can be efficiently captured by attention -- a foundation of modern neural architectures that enables neural networks to learn the relation between objects. In this work, we show that a general-purpose self-attention Fermi neural network is able to find chiral $p_x \\pm ip_y$ superconductivity in an attractive Fermi gas by energy minimization, without prior knowledge or bias towards pairing. The superconducting state is identified from the optimized wavefunction by measuring various physical observables. We develop a symmetry projection method that reveals the ground state angular momentum and time-reversal symmetry breaking, and a computation of the full two-body reduced density matrix spectrum that reveals the off-diagonal long-range order due to the dominant chiral $p$-wave pairing channel. Our work paves the way for AI-driven discovery of unconventional and topological superconductivity in strongly correlated quantum materials."
+              },
+              {
+                "paperId": "fca39b5b56c60d7a5a736ec92198c6130ef43033",
+                "url": "https://www.semanticscholar.org/paper/fca39b5b56c60d7a5a736ec92198c6130ef43033",
+                "title": "Wavelet Attention is all you need in multimodal medical image fusion",
+                "year": 2025,
+                "openAccessPdf": {
+                  "url": "",
+                  "status": null,
+                  "license": null,
+                  "disclaimer": "Notice: Paper or abstract available at https://api.unpaywall.org/v2/10.1016/j.neucom.2025.131448?email=<INSERT_YOUR_EMAIL> or https://doi.org/10.1016/j.neucom.2025.131448, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+                },
+                "publicationDate": "2025-09-01",
+                "authors": [
+                  {
+                    "authorId": "2325732427",
+                    "name": "Tao Zhou"
+                  },
+                  {
+                    "authorId": "2391652661",
+                    "name": "Ming-Zhe Zhang"
+                  },
+                  {
+                    "authorId": "2348073572",
+                    "name": "Zhe Zhang"
+                  },
+                  {
+                    "authorId": "2379035981",
+                    "name": "Jiaqi Wang"
+                  },
+                  {
+                    "authorId": "2324904539",
+                    "name": "Yang Liu"
+                  },
+                  {
+                    "authorId": "2115781353",
+                    "name": "Huiling Lu"
+                  }
+                ],
+                "abstract": null
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "hits",
+    "count": 5
+  }
+}

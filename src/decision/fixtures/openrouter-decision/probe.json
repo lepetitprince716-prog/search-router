@@ -1,0 +1,65 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "openrouter-decision",
+  "case": "probe",
+  "input": "Does the text state a boiling point for water?",
+  "keys": [
+    "OPENROUTER_API_KEY"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/alpha/decisions",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "perplexity/pplx-decider-v1.3:free",
+          "state": "Water boils at 100 degrees Celsius at sea level.",
+          "questions": {
+            "check": {
+              "type": "noul",
+              "instructions": "Does the text state a boiling point for water?"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "json": {
+            "model": "perplexity/pplx-decider-v1.3-20261112",
+            "answers": {
+              "check": {
+                "type": "noul",
+                "noul": 0.9984940779615686
+              }
+            },
+            "usage": {
+              "input_tokens": 86,
+              "output_tokens": 1,
+              "cost": 0,
+              "is_byok": false,
+              "cost_details": {
+                "upstream_inference_cost": 0,
+                "upstream_inference_prompt_cost": 0,
+                "upstream_inference_completions_cost": 0
+              }
+            },
+            "id": "gen-dec-1796750167-NOoLqRDySAdIq954p27V",
+            "provider": "Perplexity"
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "answered"
+  }
+}

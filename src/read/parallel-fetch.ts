@@ -14,7 +14,7 @@ import { McpClient } from "../backends/mcp.ts";
 import type { Budget, ReadOutcome } from "../outcome.ts";
 import type { Reader } from "./reader.ts";
 
-const URL = "https://search.parallel.ai/mcp";
+export const MCP_URL = "https://search.parallel.ai/mcp";
 const REST_ENDPOINT = "https://api.parallel.ai/v1/extract";
 const MONTHLY_REQUESTS = 5000;
 
@@ -37,7 +37,7 @@ export function parseParallelFetch(value: unknown, url: string): ReadOutcome {
 /** `keyOf` returns the key from the key store; a key switches the reader to the REST API. */
 export function createParallelFetchReader(
   keyOf: () => string | undefined = () => undefined,
-  client: McpClient = new McpClient({ url: URL, session: true }),
+  client: McpClient = new McpClient({ url: MCP_URL, session: true }),
   fetchImpl: typeof fetch = fetch,
 ): Reader {
   const sessionId = crypto.randomUUID();

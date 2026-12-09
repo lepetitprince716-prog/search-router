@@ -1,0 +1,57 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "hn",
+  "case": "no-results",
+  "input": "qzvxkjwq zpmbrtlx",
+  "keys": [],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://hn.algolia.com/api/v1/search?query=qzvxkjwq+zpmbrtlx&tags=story&hitsPerPage=10",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "json": {
+            "exhaustive": {
+              "nbHits": false,
+              "typo": false
+            },
+            "exhaustiveNbHits": false,
+            "exhaustiveTypo": false,
+            "hits": [],
+            "hitsPerPage": 10,
+            "nbHits": 0,
+            "nbPages": 0,
+            "page": 0,
+            "params": "query=qzvxkjwq+zpmbrtlx&tags=story&hitsPerPage=10&advancedSyntax=true&analyticsTags=backend",
+            "processingTimeMS": 12,
+            "processingTimingsMS": {
+              "_request": {
+                "roundTrip": 20
+              },
+              "fetch": {
+                "query": 10,
+                "total": 11
+              },
+              "total": 12
+            },
+            "query": "qzvxkjwq zpmbrtlx",
+            "serverTimeMS": 12
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "empty"
+  }
+}

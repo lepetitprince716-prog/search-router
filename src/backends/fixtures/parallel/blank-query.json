@@ -1,0 +1,48 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "parallel",
+  "case": "blank-query",
+  "input": " ",
+  "keys": [
+    "PARALLEL_API_KEY"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://api.parallel.ai/v1/search",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "body": {
+          "objective": " ",
+          "search_queries": [
+            ""
+          ],
+          "mode": "fast"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "json": {
+            "type": "error",
+            "error": {
+              "ref_id": "f52e12bc7b9934221e1715634f2a454a",
+              "message": "search_queries must be a non-empty list of non-empty strings.",
+              "detail": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "rejected"
+  }
+}

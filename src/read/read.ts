@@ -116,7 +116,7 @@ export async function readWith(url: string, maxChars: number | undefined, deps: 
       deps.ledger,
       reader,
       { ts, backend: reader.id, outcome: outcome.type === "page" ? "hits" : outcome.type, latencyMs, cost: injected ? 0 : 1, queryHash },
-      // A dead page says nothing about the reader: no cooldown, and no part in the rejected streak.
+      // A dead page never triggers a rejection cooldown for a reader. Its recorded rejection still ends a failure streak.
       outcome.type === "page" || outcome.type === "rejected" ? null : outcome,
     );
     asked.push({ backend: reader.id, outcome: outcome.type, latencyMs });

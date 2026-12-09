@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { allBackends } from "../backends/registry.ts";
@@ -71,6 +71,23 @@ describe("createRuntime", () => {
     } finally {
       disk.close();
     }
+  });
+
+  test("a ledger file that is not a database: the runtime keeps one in memory, says so once on stderr, and leaves the file", () => {
+    home = mkdtempSync(join(tmpdir(), "search-router-runtime-"));
+    const vars = { SEARCH_ROUTER_HOME: home };
+    const garbage = "not a database, only text where the SQLite header should be\n".repeat(20);
+    writeFileSync(ledgerPath(vars), garbage);
+    const settings = parseSettings(vars);
+    if (!settings.ok) throw new Error(settings.error);
+    const stderr = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      createRuntime(vars, settings.settings).close();
+      expect(stderr.mock.calls.map((args) => String(args[0]))).toEqual([expect.stringMatching(/^ledger: could not open .*ledger\.db.*not a database/)]);
+    } finally {
+      stderr.mockRestore();
+    }
+    expect(readFileSync(ledgerPath(vars), "utf8")).toBe(garbage);
   });
 });
 

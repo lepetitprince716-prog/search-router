@@ -1,0 +1,60 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "tinyfish-fetch",
+  "case": "page",
+  "input": "https://example.com/",
+  "keys": [
+    "TINYFISH_API_KEY"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://api.fetch.tinyfish.ai",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "body": {
+          "urls": [
+            "https://example.com/"
+          ],
+          "format": "markdown"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "x-ratelimit-limit": "150",
+          "x-ratelimit-remaining": "149",
+          "x-ratelimit-reset": "1796750160"
+        },
+        "body": {
+          "json": {
+            "results": [
+              {
+                "url": "https://example.com/",
+                "final_url": "https://example.com/",
+                "title": "Example Domain",
+                "description": null,
+                "language": "en",
+                "text": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.",
+                "author": null,
+                "published_date": null,
+                "latency_ms": 117.4144829992656,
+                "format": "markdown"
+              }
+            ],
+            "errors": []
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "page",
+    "count": 156
+  }
+}

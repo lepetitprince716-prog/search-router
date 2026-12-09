@@ -12,7 +12,8 @@ import { makeHits } from "./hit.ts";
 import { McpClient } from "./mcp.ts";
 import { parseTavilyResults, tavilyArgs } from "./tavily-shared.ts";
 
-const URL = "https://mcp.tavily.com/mcp/";
+export const MCP_URL = "https://mcp.tavily.com/mcp/";
+export const MCP_HEADERS: Readonly<Record<string, string>> = { "x-tavily-access-mode": "keyless" };
 const RATE_CODE = /rate[_-]?limit|too[_-]?many|throttl/i;
 const CAP_CODE = /cap|quota|limit|exhaust/i;
 
@@ -33,7 +34,7 @@ export function tavilyNotice(value: unknown, now: number): Failure | null {
 }
 
 export function createTavilyKeyless(
-  client: McpClient = new McpClient({ url: URL, session: false, headers: { "x-tavily-access-mode": "keyless" } }),
+  client: McpClient = new McpClient({ url: MCP_URL, session: false, headers: MCP_HEADERS }),
   clock: () => number = Date.now,
 ): Backend {
   return {

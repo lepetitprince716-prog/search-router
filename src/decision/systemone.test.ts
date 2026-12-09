@@ -34,6 +34,7 @@ describe("System One request", () => {
 
 describe("Jev errors", () => {
   test("402 is quota, 529 a transient failure, 429 throttled for its retry-after, 401 not transient", () => {
+    // guessed (not recorded): Jev's error bodies are not published (https://docs.typesafe.ai/api/errors) and the service is prepaid, so these bodies are made up; the 422 body is assumed to list validation problems.
     expect(JEV.failure(reply(402, { detail: "insufficient credits" }), 0)).toMatchObject({ type: "quota" });
     expect(JEV.failure(reply(529, { detail: "overloaded" }), 0)).toMatchObject({ type: "failed", transient: true });
     expect(JEV.failure(reply(429, { detail: "rate limited" }, { "retry-after": "3" }), 0)).toMatchObject({ type: "throttled", retryAfterMs: 3000 });

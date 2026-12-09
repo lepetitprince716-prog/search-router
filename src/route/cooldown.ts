@@ -1,6 +1,6 @@
 import { nextUtcMidnight, nextUtcMonth } from "../ledger/budget.ts";
 import type { CallRow, Cooldown, Ledger, LedgerSnapshot } from "../ledger/store.ts";
-import type { Metered, Outcome } from "../outcome.ts";
+import { MAX_COOLDOWN_MS, type Metered, type Outcome } from "../outcome.ts";
 
 /** Cooldown for the 1st, 2nd, 3rd and later throttle in a row without Retry-After (SPEC "Execution"). */
 export const THROTTLE_LADDER_MS: readonly number[] = [60_000, 5 * 60_000, 30 * 60_000, 6 * 3_600_000];
@@ -14,7 +14,7 @@ export const REJECTED_STREAK = 5;
 
 /**
  * Cooldown an outcome causes, per SPEC "Execution". `streak` counts the calls of this backend that ended
- * like `outcome`, including the one just recorded: consecutive failures for `failed`, the current throttle
+ * like `outcome`, including the one just recorded: consecutive transient failures, the current throttle
  * run for `throttled`, consecutive rejections for `rejected`. Reasons are the outcome type, with
  * `failed-permanent` for a failure that is not transient; `plan` reads `quota` and `throttled`. A single
  * `rejected` sets nothing: it is about one request; five in a row mean the interface changed.
@@ -28,8 +28,11 @@ export function cooldownFor(outcome: Outcome, backend: Metered, now: number, str
       return streak >= REJECTED_STREAK ? { backend: backend.id, untilTs: now + PERMANENT_FAILURE_MS, reason: "failed-permanent" } : null;
     case "quota":
       return { backend: backend.id, untilTs: quotaEnd(outcome.resumeAt, backend, now), reason: "quota" };
-    case "throttled":
-      return { backend: backend.id, untilTs: now + (outcome.retryAfterMs ?? throttleLadderMs(streak)), reason: "throttled" };
+    case "throttled": {
+      const retry = outcome.retryAfterMs;
+      const wait = retry !== null && retry >= 0 ? Math.min(retry, MAX_COOLDOWN_MS) : throttleLadderMs(streak);
+      return { backend: backend.id, untilTs: now + wait, reason: "throttled" };
+    }
     case "failed":
       if (!outcome.transient) return { backend: backend.id, untilTs: now + PERMANENT_FAILURE_MS, reason: "failed-permanent" };
       return streak >= TRANSIENT_STREAK ? { backend: backend.id, untilTs: now + TRANSIENT_FAILURE_MS, reason: "failed" } : null;
@@ -37,7 +40,7 @@ export function cooldownFor(outcome: Outcome, backend: Metered, now: number, str
 }
 
 function quotaEnd(resumeAt: number | null, backend: Metered, now: number): number {
-  if (resumeAt !== null && resumeAt > now) return resumeAt;
+  if (resumeAt !== null && resumeAt > now) return Math.min(resumeAt, now + MAX_COOLDOWN_MS);
   switch (backend.budget.type) {
     case "daily":
       return nextUtcMidnight(now);
@@ -57,7 +60,7 @@ function throttleLadderMs(streak: number): number {
 function streakOf(ledger: Ledger, id: string, outcome: Outcome, now: number): number {
   switch (outcome.type) {
     case "failed":
-      return ledger.consecutiveFailures(id);
+      return outcome.transient ? ledger.consecutiveTransientFailures(id) : 0;
     case "throttled":
       return ledger.throttleRun(id, now);
     case "rejected":
@@ -68,17 +71,23 @@ function streakOf(ledger: Ledger, id: string, outcome: Outcome, now: number): nu
 }
 
 /**
- * Write one finished call and the cooldown it causes. `outcome` is what decides the cooldown, or null when
- * the call causes none (aborted, a page read). A ledger that cannot be written is logged to stderr and
- * never costs the caller a result (SPEC "Execution"): each write is tried on its own.
+ * Write one finished call and the cooldown it causes. Keep the failure kind even for probes that suppress
+ * cooldowns. A ledger that cannot be written is logged to stderr and never costs the caller a result
+ * (SPEC "Execution"): each write is tried on its own.
  */
-export function settleCall(ledger: Ledger, subject: Metered, call: CallRow, outcome: Outcome | null): void {
+export function settleCall(
+  ledger: Ledger,
+  subject: Metered,
+  call: CallRow,
+  outcome: Outcome | null,
+  { applyCooldown = true }: { applyCooldown?: boolean } = {},
+): void {
   try {
-    ledger.record(call);
+    ledger.record(outcome?.type === "failed" ? { ...call, transient: outcome.transient } : call);
   } catch (error) {
     console.error(`ledger: could not record a ${subject.id} call: ${String(error).slice(0, 160)}`);
   }
-  if (outcome === null) return;
+  if (outcome === null || !applyCooldown) return;
   try {
     const streak = streakOf(ledger, subject.id, outcome, call.ts);
     const cooldown = cooldownFor(outcome, subject, call.ts, streak);

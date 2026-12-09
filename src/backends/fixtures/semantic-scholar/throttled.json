@@ -1,0 +1,34 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "semantic-scholar",
+  "case": "throttled",
+  "input": "qzvxkjwq zpmbrtlx",
+  "keys": [],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://api.semanticscholar.org/graph/v1/paper/search?query=qzvxkjwq+zpmbrtlx&limit=10&fields=title%2Cyear%2Curl%2Cabstract%2CpublicationDate",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 429,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "json": {
+            "message": "Too Many Requests. Please wait and try again or apply for a key for higher rate limits. https://www.semanticscholar.org/product/api#api-key-form",
+            "code": "429"
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "throttled"
+  }
+}

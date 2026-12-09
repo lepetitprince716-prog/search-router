@@ -113,6 +113,22 @@ function liveProcess(search: () => Response | Promise<Response>) {
   return { ...made, calls };
 }
 
+describe("daemon answer size limit", () => {
+  test.each([0, 1])("valid JSON at 8 MiB plus %i bytes", async (extraBytes) => {
+    const envelope = JSON.stringify({ ...SEARCH_RESPONSE, padding: "" });
+    const paddingBytes = 8 * 1024 * 1024 + extraBytes - Buffer.byteLength(envelope);
+    // Multibyte padding distinguishes a byte limit from a string-length limit.
+    const padding = "é".repeat(Math.floor(paddingBytes / 2)) + "x".repeat(paddingBytes % 2);
+    const body = `${envelope.slice(0, -2)}${padding}"}`;
+    expect(Buffer.byteLength(body)).toBe(8 * 1024 * 1024 + extraBytes);
+    const { target, path, state, calls } = liveProcess(() => new Response(body));
+    const answer = await askDaemon(target, { ...SEARCH, timeoutMs: 3000 });
+    expect(answer?.verdict ?? null).toBe(extraBytes === 0 ? SEARCH_RESPONSE.verdict : null);
+    expect(calls).toEqual(extraBytes === 0 ? ["/search"] : ["/search", "/health"]);
+    expect(readState(path)).toEqual(state);
+  });
+});
+
 describe("a live process that fails to answer is not orphaned", () => {
   test("timeout: it answers its health check, so it is asked to stop and its file is left to it", async () => {
     const { target, path, state, calls } = liveProcess(async () => {

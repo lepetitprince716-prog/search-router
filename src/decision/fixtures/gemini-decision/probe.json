@@ -1,0 +1,63 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "gemini-decision",
+  "case": "probe",
+  "input": "Does the text state a boiling point for water?",
+  "keys": [
+    "GEMINI_API_KEY"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/decisions",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "body": {
+          "model": "gemini-decision-1",
+          "input": "Water boils at 100 degrees Celsius at sea level.",
+          "questions": {
+            "check": {
+              "type": "noul",
+              "instructions": "Does the text state a boiling point for water?"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "json": {
+            "answers": {
+              "check": {
+                "confidence": 0.9803784149761624,
+                "noul": 0.9803784149761624,
+                "type": "noul"
+              }
+            },
+            "usage": {
+              "total_tokens": 105,
+              "total_input_tokens": 105,
+              "input_tokens_by_modality": [
+                {
+                  "modality": "text",
+                  "tokens": 105
+                }
+              ],
+              "total_output_tokens": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "answered"
+  }
+}

@@ -1,10 +1,10 @@
 import { Database } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Backend } from "../outcome.ts";
-import { hashQuery, Ledger, median, percentile, QUERIES, THROTTLE_RUN_ROWS, type CallOutcome } from "./store.ts";
+import { hashQuery, Ledger, median, percentile, QUERIES, switchToWal, THROTTLE_RUN_ROWS, type CallOutcome } from "./store.ts";
 
 const NOW = Date.parse("2026-11-17T12:00:00Z");
 const DAY = 86_400_000;
@@ -49,6 +49,14 @@ describe("hashQuery", () => {
 });
 
 describe("budget arithmetic", () => {
+  test("spentSince includes the exact start of the budget window", () => {
+    const start = Date.parse("2026-11-17T00:00:00Z");
+    add("a", "hits", start - 1, 100, 4);
+    add("a", "hits", start, 100, 2);
+    add("a", "hits", start + 1, 100, 1);
+    expect(ledger.spentSince("a", start)).toBe(3);
+  });
+
   test("daily budget counts only today's cost", () => {
     const you = backend("you", { type: "daily", limit: 100 });
     add("you", "hits", NOW - DAY, 100, 5);
@@ -153,6 +161,15 @@ describe("file storage", () => {
     a.close();
     b.close();
   });
+
+  test("a file that is not a database is refused at once: only a lock is worth waiting for", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "sr-ledger-")), "ledger.db");
+    writeFileSync(path, "not a database, only text where the SQLite header should be\n".repeat(20));
+    const started = performance.now();
+    expect(() => new Ledger(path)).toThrow("not a database");
+    // Waiting for a lock may take 3 s; refusing takes no wait at all.
+    expect(performance.now() - started).toBeLessThan(1500);
+  });
 });
 
 describe("throttleRun", () => {
@@ -169,6 +186,11 @@ describe("throttleRun", () => {
     add("a", "empty", NOW);
     expect(ledger.throttleRun("a", NOW)).toBe(0);
     expect(ledger.throttleRun("none", NOW)).toBe(0);
+  });
+  test("a throttle exactly 24 hours old still counts; one a millisecond older does not", () => {
+    add("a", "throttled", NOW - DAY);
+    expect(ledger.throttleRun("a", NOW)).toBe(1);
+    expect(ledger.throttleRun("a", NOW + 1)).toBe(0);
   });
   test("throttles more than 24 hours old are not counted", () => {
     add("a", "throttled", NOW - DAY - 1000);
@@ -238,6 +260,31 @@ describe("rejected calls", () => {
     add("a", "failed", NOW);
     expect(ledger.consecutiveFailures("a")).toBe(1);
     expect(ledger.summary(0).map((r) => r.outcome)).toContain("rejected");
+  });
+});
+
+describe("switching a file to WAL", () => {
+  const failing = (code: string, times: number) => {
+    let calls = 0;
+    return {
+      calls: () => calls,
+      run: () => {
+        calls++;
+        if (calls <= times) throw Object.assign(new Error(`${code} on attempt ${calls}`), { code });
+      },
+    };
+  };
+
+  test("a busy answer, which SQLite gives at once when two openers would deadlock, is tried again until the switch goes through", () => {
+    const db = failing("SQLITE_BUSY", 10);
+    switchToWal(db);
+    expect(db.calls()).toBe(11);
+  });
+
+  test("any other error is thrown at once", () => {
+    const db = failing("SQLITE_NOTADB", 1);
+    expect(() => switchToWal(db)).toThrow("SQLITE_NOTADB on attempt 1");
+    expect(db.calls()).toBe(1);
   });
 });
 
@@ -427,19 +474,35 @@ describe("the (backend, ts) index", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  test("is added to a file the previous schema made without it, and the calls in it stay", () => {
+  test("is added with the transient column to an old ledger without losing history", () => {
     const dir = mkdtempSync(join(tmpdir(), "sr-ledger-index-"));
     const path = join(dir, "ledger.db");
     const old = new Database(path, { create: true });
     old.run("CREATE TABLE calls (ts INTEGER NOT NULL, backend TEXT NOT NULL, outcome TEXT NOT NULL, latency_ms INTEGER NOT NULL, cost REAL NOT NULL, query_hash TEXT NOT NULL)");
     old.run("CREATE TABLE cooldowns (backend TEXT PRIMARY KEY, until_ts INTEGER NOT NULL, reason TEXT NOT NULL)");
     old.run("INSERT INTO calls VALUES (1000, 'a', 'hits', 5, 1, 'h')");
+    old.run("INSERT INTO calls VALUES (2000, 'b', 'failed', 5, 2, 'h')");
+    old.run("INSERT INTO cooldowns VALUES ('b', 3000, 'failed-permanent')");
     old.close();
     expect(indexNames(path)).not.toContain("calls_backend_ts");
     const opened = new Ledger(path);
     expect(indexNames(path)).toContain("calls_backend_ts");
     expect(opened.spentSince("a", 0)).toBe(1);
+    expect(opened.cooldown("b", 2000)).toEqual({ backend: "b", untilTs: 3000, reason: "failed-permanent" });
+    const legacyWriter = new Database(path);
+    try {
+      expect(legacyWriter.query("SELECT transient FROM calls ORDER BY ts").values()).toEqual([[null], [null]]);
+      legacyWriter.run("INSERT INTO calls (ts, backend, outcome, latency_ms, cost, query_hash) VALUES (4000, 'b', 'failed', 5, 3, 'h')");
+    } finally {
+      legacyWriter.close();
+    }
+    opened.record({ ts: 5000, backend: "b", outcome: "failed", transient: true, latencyMs: 5, cost: 1, queryHash: "h" });
     opened.close();
+    const reopened = new Ledger(path);
+    expect(reopened.spentSince("b", 0)).toBe(6);
+    expect(reopened.consecutiveFailures("b")).toBe(3);
+    expect(reopened.consecutiveTransientFailures("b")).toBe(1);
+    reopened.close();
     rmSync(dir, { recursive: true, force: true });
   });
 });

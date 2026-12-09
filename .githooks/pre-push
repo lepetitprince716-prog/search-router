@@ -1,0 +1,14 @@
+#!/bin/sh
+# Before a push: the whole history has nothing private and no secret, no pushed commit weakens a
+# check without saying why, and the full tier of ./check passes.
+set -eu
+cd "$(git --no-replace-objects rev-parse --show-toplevel)"
+# git gives the refs being pushed on standard input; a terminal gives none.
+if [ -t 0 ]; then refs=""; else refs=$(cat); fi
+status=0
+python3 -B tools/privacy_scan.py --history || status=1
+sh tools/secret_scan.sh ignore-check HEAD || status=1
+sh tools/secret_scan.sh history || status=1
+printf '%s\n' "$refs" | python3 -I -B tools/check_integrity.py --pre-push --remote "${1:-}" || status=1
+./check || status=1
+exit "$status"

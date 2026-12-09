@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { matchesSite, onSite } from "./site.ts";
 
+// synthetic: addresses written to test the host match, including one that is not a URL and a missing one
 test("matches the domain and its subdomains, ignoring www", () => {
   expect(matchesSite("https://arxiv.org/abs/1", "arxiv.org")).toBe(true);
   expect(matchesSite("https://www.arxiv.org/abs/1", "arxiv.org")).toBe(true);
@@ -12,6 +13,7 @@ test("matches the domain and its subdomains, ignoring www", () => {
   expect(matchesSite("https://anything.test", null)).toBe(true);
 });
 
+// synthetic: two results on made-up hosts, to test the site filter
 test("onSite keeps everything without a site", () => {
   const raws = [
     { title: "a", url: "https://a.test/1", snippet: "", date: null },

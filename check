@@ -1,6 +1,6 @@
 #!/bin/sh
+# Every check of this project in one command: `./check fast` while writing, `./check` (the full tier) before a push
+# and in CI. tools/check/main.ts says what each tier runs.
 set -eu
 cd "$(dirname "$0")"
-bun install --frozen-lockfile
-bun run typecheck
-bun test
+exec bun run tools/check/main.ts "$@"

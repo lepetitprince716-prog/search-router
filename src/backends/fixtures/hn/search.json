@@ -1,0 +1,536 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "hn",
+  "case": "search",
+  "input": "sqlite wal mode",
+  "keys": [],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://hn.algolia.com/api/v1/search?query=sqlite+wal+mode&tags=story&hitsPerPage=10",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "json": {
+            "exhaustive": {
+              "nbHits": false,
+              "typo": false
+            },
+            "exhaustiveNbHits": false,
+            "exhaustiveTypo": false,
+            "hits": [
+              {
+                "_highlightResult": {
+                  "author": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "GordonS"
+                  },
+                  "title": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "Comparing <em>SQLite</em> <em>WAL</em> <em>Mode</em> to Voron’s"
+                  },
+                  "url": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "https://ravendb.net/articles/comparing-<em>sqlite</em>-<em>wal</em>-<em>mode</em>-to-vorons"
+                  }
+                },
+                "_tags": [
+                  "story",
+                  "author_GordonS",
+                  "story_32737243"
+                ],
+                "author": "GordonS",
+                "created_at": "2022-09-06T14:02:16Z",
+                "created_at_i": 1662472936,
+                "num_comments": 0,
+                "objectID": "32737243",
+                "points": 3,
+                "story_id": 32737243,
+                "title": "Comparing SQLite WAL Mode to Voron’s",
+                "updated_at": "2024-09-20T12:00:07Z",
+                "url": "https://ravendb.net/articles/comparing-sqlite-wal-mode-to-vorons"
+              },
+              {
+                "_highlightResult": {
+                  "author": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "polyrand"
+                  },
+                  "title": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "Comparing <em>SQLite</em> <em>WAL</em> <em>Mode</em> to Voron’s"
+                  },
+                  "url": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "https://ravendb.net/articles/comparing-<em>sqlite</em>-<em>wal</em>-<em>mode</em>-to-vorons"
+                  }
+                },
+                "_tags": [
+                  "story",
+                  "author_polyrand",
+                  "story_32845595"
+                ],
+                "author": "polyrand",
+                "created_at": "2022-09-15T00:52:00Z",
+                "created_at_i": 1663203120,
+                "num_comments": 0,
+                "objectID": "32845595",
+                "points": 1,
+                "story_id": 32845595,
+                "title": "Comparing SQLite WAL Mode to Voron’s",
+                "updated_at": "2024-09-20T12:02:24Z",
+                "url": "https://ravendb.net/articles/comparing-sqlite-wal-mode-to-vorons"
+              },
+              {
+                "_highlightResult": {
+                  "author": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "groue"
+                  },
+                  "title": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "A Swift library with support for <em>SQLite</em> <em>WAL</em> <em>mode</em>"
+                  },
+                  "url": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "https://github.com/groue/GRDB.swift#database-pools"
+                  }
+                },
+                "_tags": [
+                  "story",
+                  "author_groue",
+                  "story_11258333"
+                ],
+                "author": "groue",
+                "created_at": "2016-03-10T10:29:54Z",
+                "created_at_i": 1457605794,
+                "num_comments": 0,
+                "objectID": "11258333",
+                "points": 1,
+                "story_id": 11258333,
+                "title": "A Swift library with support for SQLite WAL mode",
+                "updated_at": "2024-09-19T22:57:51Z",
+                "url": "https://github.com/groue/GRDB.swift#database-pools"
+              },
+              {
+                "_highlightResult": {
+                  "author": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "hilti"
+                  },
+                  "story_text": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "Over the last 12 months, in parallel to using Google BigQuery, I have built my own processing pipeline using <em>SQLite</em> and DuckDB.<p>What amazes me is that it works surprisingly well and costs much less than using BigQuery.<p>Roughly speaking, here's what I do:\nA <em>SQLite</em> database receives IoT sensor data via a very simple PHP function. I currently use the FlightPHP framework for this. The data is written to a table within the <em>SQLite</em> database (<em>WAL</em> <em>mode</em> activated) and states are updated by the machines using triggers.<p>Example of a trigger<p>CREATE TRIGGER message_added \nAFTER INSERT ON messages\nBEGIN\nINSERT OR REPLACE INTO states \nVALUES\n(\nnew.id,\nnew.status,\nnew.time_stamp,\nnew.current_present,\nnew.voltage_present)<p>This allows me to query the current status of a machine in real time. To do this, I again use a simple PHP function that provides the data via SSE. In the frontend, a simple Javascript method (plain vanilla JS) retrieves the JSON data and updates the HTML in real time.<p><pre><code>    const source_realtime = new EventSource(&quot;https://myapi/sse_realtime_json&quot;);\n    source_realtime.onmessage = function(event) {\n        var json = JSON.parse(event.data); };\n</code></pre>\nFor a historical analysis - for example over 24 months - I create a CSV export from the <em>SQLite</em> database and convert the CSV files into Parquet format.<p>I use a simple BASH script that I execute regularly via CronJob.<p>Here is an excerpt<p># Loop through the arrays and export each table to a CSV, then convert it to a Parquet file and load into the DuckDB database\nfor (( i=0; i&lt;${arrayLength}; i++ ));\ndo\n  db=${databases[$i]}\n  table=${tables[$i]}<p><pre><code>  echo &quot;Processing $db - $table&quot;\n  \n  # Export the <em>SQLite</em> table to a CSV file\n  sqlite3 -header -csv $db &quot;SELECT * FROM $table;&quot; &gt; parquet/$table.csv\n  \n  # Convert the CSV file to a Parquet file using DuckDB\n  $duckdb_executable $duckdb_database &lt;&lt;EOF\n\n -- Set configurations\n SET memory_limit='2GB';\n SET threads TO 2;\n SET enable_progress_bar=true;\n\n COPY (SELECT * FROM read_csv_auto('parquet/$table.csv', header=True)) TO 'parquet/$table.parquet' (FORMAT 'PARQUET', CODEC 'ZSTD');\n CREATE TABLE $table AS SELECT * FROM read_parquet('parquet/$table.parquet');</code></pre>\nEOF<p>Now finally my question:\nAm I overlooking something? This little system works well for currently 15 million events per month. No outtages, nothing like that.\nI read so much about fancy data pipelines, reactive frontend dashboards, lambda functions ...<p>Somehow my system feels &quot;too simple&quot;.\nSo I'm sharing it with you in the hope of getting feedback."
+                  },
+                  "title": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "partial",
+                    "matchedWords": [
+                      "sqlite"
+                    ],
+                    "value": "Show HN: Lightweight data analytics using <em>SQLite</em>, Bash and DuckDB"
+                  }
+                },
+                "_tags": [
+                  "story",
+                  "author_hilti",
+                  "story_38793795",
+                  "show_hn"
+                ],
+                "author": "hilti",
+                "children": [
+                  38794004,
+                  38794073,
+                  38795012
+                ],
+                "created_at": "2023-12-28T14:32:01Z",
+                "created_at_i": 1703773921,
+                "num_comments": 6,
+                "objectID": "38793795",
+                "points": 5,
+                "story_id": 38793795,
+                "story_text": "Over the last 12 months, in parallel to using Google BigQuery, I have built my own processing pipeline using SQLite and DuckDB.<p>What amazes me is that it works surprisingly well and costs much less than using BigQuery.<p>Roughly speaking, here&#x27;s what I do:\nA SQLite database receives IoT sensor data via a very simple PHP function. I currently use the FlightPHP framework for this. The data is written to a table within the SQLite database (WAL mode activated) and states are updated by the machines using triggers.<p>Example of a trigger<p>CREATE TRIGGER message_added \nAFTER INSERT ON messages\nBEGIN\nINSERT OR REPLACE INTO states \nVALUES\n(\nnew.id,\nnew.status,\nnew.time_stamp,\nnew.current_present,\nnew.voltage_present)<p>This allows me to query the current status of a machine in real time. To do this, I again use a simple PHP function that provides the data via SSE. In the frontend, a simple Javascript method (plain vanilla JS) retrieves the JSON data and updates the HTML in real time.<p><pre><code>    const source_realtime = new EventSource(&quot;https:&#x2F;&#x2F;myapi&#x2F;sse_realtime_json&quot;);\n    source_realtime.onmessage = function(event) {\n        var json = JSON.parse(event.data); };\n</code></pre>\nFor a historical analysis - for example over 24 months - I create a CSV export from the SQLite database and convert the CSV files into Parquet format.<p>I use a simple BASH script that I execute regularly via CronJob.<p>Here is an excerpt<p># Loop through the arrays and export each table to a CSV, then convert it to a Parquet file and load into the DuckDB database\nfor (( i=0; i&lt;${arrayLength}; i++ ));\ndo\n  db=${databases[$i]}\n  table=${tables[$i]}<p><pre><code>  echo &quot;Processing $db - $table&quot;\n  \n  # Export the SQLite table to a CSV file\n  sqlite3 -header -csv $db &quot;SELECT * FROM $table;&quot; &gt; parquet&#x2F;$table.csv\n  \n  # Convert the CSV file to a Parquet file using DuckDB\n  $duckdb_executable $duckdb_database &lt;&lt;EOF\n\n -- Set configurations\n SET memory_limit=&#x27;2GB&#x27;;\n SET threads TO 2;\n SET enable_progress_bar=true;\n\n COPY (SELECT * FROM read_csv_auto(&#x27;parquet&#x2F;$table.csv&#x27;, header=True)) TO &#x27;parquet&#x2F;$table.parquet&#x27; (FORMAT &#x27;PARQUET&#x27;, CODEC &#x27;ZSTD&#x27;);\n CREATE TABLE $table AS SELECT * FROM read_parquet(&#x27;parquet&#x2F;$table.parquet&#x27;);</code></pre>\nEOF<p>Now finally my question:\nAm I overlooking something? This little system works well for currently 15 million events per month. No outtages, nothing like that.\nI read so much about fancy data pipelines, reactive frontend dashboards, lambda functions ...<p>Somehow my system feels &quot;too simple&quot;.\nSo I&#x27;m sharing it with you in the hope of getting feedback.",
+                "title": "Show HN: Lightweight data analytics using SQLite, Bash and DuckDB",
+                "updated_at": "2024-11-14T13:13:47Z"
+              },
+              {
+                "_highlightResult": {
+                  "author": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "yoloshii"
+                  },
+                  "story_text": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "So I've been building ClawMem, an open-source context engine that gives AI coding agents persistent memory across sessions. It works with Claude Code (hooks + MCP) and OpenClaw (ContextEngine plugin + REST API), and both can share the same <em>SQLite</em> vault, so your CLI agent and your voice/chat agent build on the same memory without syncing anything.<p>The retrieval architecture is a Frankenstein, which is pretty much always my process. I pulled the best parts from recent projects and research and stitched them together: [QMD](<a href=\"https://github.com/tobi/qmd\" rel=\"nofollow\">https://github.com/tobi/qmd</a>) for the multi-signal retrieval pipeline (BM25 + vector + RRF + query expansion + cross-encoder reranking), [SAME](<a href=\"https://github.com/sgx-labs/statelessagent\" rel=\"nofollow\">https://github.com/sgx-labs/statelessagent</a>) for composite scoring with content-type half-lives and co-activation reinforcement, [MAGMA](<a href=\"https://arxiv.org/abs/2501.13956\" rel=\"nofollow\">https://arxiv.org/abs/2501.13956</a>) for intent classification with multi-graph traversal (semantic, temporal, and causal beam search), [A-MEM](<a href=\"https://arxiv.org/abs/2510.02178\" rel=\"nofollow\">https://arxiv.org/abs/2510.02178</a>) for self-evolving memory notes, and [Engram](<a href=\"https://github.com/Gentleman-Programming/engram\" rel=\"nofollow\">https://github.com/Gentleman-Programming/engram</a>) for deduplication patterns and temporal navigation. None of these were designed to work together. Making them coherent was most of the work.<p>On the inference side, QMD's original stack uses a 300MB embedding <em>mode</em>l, a 1.1GB query expansion LLM, and a 600MB reranker. These run via llama-server on a GPU or in-process through node-llama-cpp (Metal, Vulkan, or CPU). But the more interesting path is the SOTA upgrade: ZeroEntropy's distillation-paired zembed-1 + zerank-2. These are currently the top-ranked embedding and reranking <em>mode</em>ls on MTEB, and they're designed to work together. The reranker was distilled from the same teacher as the embedder, so they share a semantic space. You need ~12GB VRAM to run both, but retrieval quality is noticeably better than the default stack. There's also a cloud embedding option if you're tight on vram or prefer to offload embedding to a cloud <em>mode</em>l.<p>For Claude Code specifically, it hooks into lifecycle events. Context-surfacing fires on every prompt to inject relevant memory, decision-extractor and handoff-generator capture session state, and a feedback loop reinforces notes that actually get referenced. That handles about 90% of retrieval automatically. The other 10% is 28 MCP tools for explicit queries. For OpenClaw, it registers as a ContextEngine plugin with the same hook-to-lifecycle mapping, plus 5 REST API tools for the agent to call directly.<p>It runs on Bun with a single <em>SQLite</em> vault (<em>WAL</em> <em>mode</em>, FTS5 + vec0). Everything is on-device; no cloud dependency unless you opt into cloud embedding. The whole system is self-contained.<p>This is a polished WIP, not a finished product. I'm a solo dev. The codebase is around 19K lines and the main store module is a 4K-line god object that probably needs splitting. And of course, the system is only as good as what you index. A vault with three memory files gives deservedly thin results. One with your project docs, research notes, and decision records gives something actually useful.<p>Two questions I'd genuinely like input on: (1) Has anyone else tried running SOTA embedding + reranking <em>mode</em>ls locally for agent memory, and is the quality difference worth the VRAM? (2) For those running multiple agent interfaces (CLI + voice/chat), how are you handling shared memory today?"
+                  },
+                  "title": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "Show HN: ClawMem – Open-source agent memory with SOTA local GPU retrieval"
+                  },
+                  "url": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "https://github.com/yoloshii/ClawMem"
+                  }
+                },
+                "_tags": [
+                  "story",
+                  "author_yoloshii",
+                  "story_47472965",
+                  "show_hn"
+                ],
+                "author": "yoloshii",
+                "children": [
+                  47473295,
+                  47476062,
+                  47507561,
+                  47595114
+                ],
+                "created_at": "2026-03-22T00:13:15Z",
+                "created_at_i": 1774138395,
+                "num_comments": 0,
+                "objectID": "47472965",
+                "points": 5,
+                "story_id": 47472965,
+                "story_text": "So I&#x27;ve been building ClawMem, an open-source context engine that gives AI coding agents persistent memory across sessions. It works with Claude Code (hooks + MCP) and OpenClaw (ContextEngine plugin + REST API), and both can share the same SQLite vault, so your CLI agent and your voice&#x2F;chat agent build on the same memory without syncing anything.<p>The retrieval architecture is a Frankenstein, which is pretty much always my process. I pulled the best parts from recent projects and research and stitched them together: [QMD](<a href=\"https:&#x2F;&#x2F;github.com&#x2F;tobi&#x2F;qmd\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;tobi&#x2F;qmd</a>) for the multi-signal retrieval pipeline (BM25 + vector + RRF + query expansion + cross-encoder reranking), [SAME](<a href=\"https:&#x2F;&#x2F;github.com&#x2F;sgx-labs&#x2F;statelessagent\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;sgx-labs&#x2F;statelessagent</a>) for composite scoring with content-type half-lives and co-activation reinforcement, [MAGMA](<a href=\"https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2501.13956\" rel=\"nofollow\">https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2501.13956</a>) for intent classification with multi-graph traversal (semantic, temporal, and causal beam search), [A-MEM](<a href=\"https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2510.02178\" rel=\"nofollow\">https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2510.02178</a>) for self-evolving memory notes, and [Engram](<a href=\"https:&#x2F;&#x2F;github.com&#x2F;Gentleman-Programming&#x2F;engram\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;Gentleman-Programming&#x2F;engram</a>) for deduplication patterns and temporal navigation. None of these were designed to work together. Making them coherent was most of the work.<p>On the inference side, QMD&#x27;s original stack uses a 300MB embedding model, a 1.1GB query expansion LLM, and a 600MB reranker. These run via llama-server on a GPU or in-process through node-llama-cpp (Metal, Vulkan, or CPU). But the more interesting path is the SOTA upgrade: ZeroEntropy&#x27;s distillation-paired zembed-1 + zerank-2. These are currently the top-ranked embedding and reranking models on MTEB, and they&#x27;re designed to work together. The reranker was distilled from the same teacher as the embedder, so they share a semantic space. You need ~12GB VRAM to run both, but retrieval quality is noticeably better than the default stack. There&#x27;s also a cloud embedding option if you&#x27;re tight on vram or prefer to offload embedding to a cloud model.<p>For Claude Code specifically, it hooks into lifecycle events. Context-surfacing fires on every prompt to inject relevant memory, decision-extractor and handoff-generator capture session state, and a feedback loop reinforces notes that actually get referenced. That handles about 90% of retrieval automatically. The other 10% is 28 MCP tools for explicit queries. For OpenClaw, it registers as a ContextEngine plugin with the same hook-to-lifecycle mapping, plus 5 REST API tools for the agent to call directly.<p>It runs on Bun with a single SQLite vault (WAL mode, FTS5 + vec0). Everything is on-device; no cloud dependency unless you opt into cloud embedding. The whole system is self-contained.<p>This is a polished WIP, not a finished product. I&#x27;m a solo dev. The codebase is around 19K lines and the main store module is a 4K-line god object that probably needs splitting. And of course, the system is only as good as what you index. A vault with three memory files gives deservedly thin results. One with your project docs, research notes, and decision records gives something actually useful.<p>Two questions I&#x27;d genuinely like input on: (1) Has anyone else tried running SOTA embedding + reranking models locally for agent memory, and is the quality difference worth the VRAM? (2) For those running multiple agent interfaces (CLI + voice&#x2F;chat), how are you handling shared memory today?",
+                "title": "Show HN: ClawMem – Open-source agent memory with SOTA local GPU retrieval",
+                "updated_at": "2026-04-24T21:22:46Z",
+                "url": "https://github.com/yoloshii/ClawMem"
+              },
+              {
+                "_highlightResult": {
+                  "author": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "hilti"
+                  },
+                  "story_text": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "Over the last 12 months, in parallel to using Google BigQuery, I have built my own processing pipeline using <em>SQLite</em> and DuckDB.<p>What amazes me is that it works surprisingly well and costs much less than using BigQuery.<p>Roughly speaking, here's what I do:\nA <em>SQLite</em> database receives IoT sensor data via a very simple PHP function. I currently use the FlightPHP framework for this. The data is written to a table within the <em>SQLite</em> database (<em>WAL</em> <em>mode</em> activated) and states are updated by the machines using triggers.<p>Example of a trigger<p>CREATE TRIGGER message_added \nAFTER INSERT ON messages\nBEGIN\nINSERT OR REPLACE INTO states \nVALUES\n(\nnew.id,\nnew.status,\nnew.time_stamp,\nnew.current_present,\nnew.voltage_present)<p>This allows me to query the current status of a machine in real time. To do this, I again use a simple PHP function that provides the data via SSE. In the frontend, a simple Javascript method (plain vanilla JS) retrieves the JSON data and updates the HTML in real time.<p><pre><code>    const source_realtime = new EventSource(&quot;https://myapi/sse_realtime_json&quot;);\n    source_realtime.onmessage = function(event) {\n        var json = JSON.parse(event.data); };\n</code></pre>\nFor a historical analysis - for example over 24 months - I create a CSV export from the <em>SQLite</em> database and convert the CSV files into Parquet format.<p>I use a simple BASH script that I execute regularly via CronJob.<p>Here is an excerpt<p># Loop through the arrays and export each table to a CSV, then convert it to a Parquet file and load into the DuckDB database\nfor (( i=0; i&lt;${arrayLength}; i++ ));\ndo\n  db=${databases[$i]}\n  table=${tables[$i]}<p><pre><code>  echo &quot;Processing $db - $table&quot;\n  \n  # Export the <em>SQLite</em> table to a CSV file\n  sqlite3 -header -csv $db &quot;SELECT * FROM $table;&quot; &gt; parquet/$table.csv\n  \n  # Convert the CSV file to a Parquet file using DuckDB\n  $duckdb_executable $duckdb_database &lt;&lt;EOF\n\n -- Set configurations\n SET memory_limit='2GB';\n SET threads TO 2;\n SET enable_progress_bar=true;\n\n COPY (SELECT * FROM read_csv_auto('parquet/$table.csv', header=True)) TO 'parquet/$table.parquet' (FORMAT 'PARQUET', CODEC 'ZSTD');\n CREATE TABLE $table AS SELECT * FROM read_parquet('parquet/$table.parquet');</code></pre>\nEOF<p>Now finally my question:\nAm I overlooking something? This little system works well for currently 15 million events per month. No outtages, nothing like that.\nI read so much about fancy data pipelines, reactive frontend dashboards, lambda functions ...<p>Somehow my system feels &quot;too simple&quot;.\nSo I'm sharing it with you in the hope of getting feedback."
+                  },
+                  "title": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "partial",
+                    "matchedWords": [
+                      "sqlite"
+                    ],
+                    "value": "Ask HN: Lightweight data analytics using <em>SQLite</em>, Bash and DuckDB – too simple?"
+                  }
+                },
+                "_tags": [
+                  "story",
+                  "author_hilti",
+                  "story_38793571",
+                  "ask_hn"
+                ],
+                "author": "hilti",
+                "children": [
+                  38793952
+                ],
+                "created_at": "2023-12-28T14:05:31Z",
+                "created_at_i": 1703772331,
+                "num_comments": 3,
+                "objectID": "38793571",
+                "points": 4,
+                "story_id": 38793571,
+                "story_text": "Over the last 12 months, in parallel to using Google BigQuery, I have built my own processing pipeline using SQLite and DuckDB.<p>What amazes me is that it works surprisingly well and costs much less than using BigQuery.<p>Roughly speaking, here&#x27;s what I do:\nA SQLite database receives IoT sensor data via a very simple PHP function. I currently use the FlightPHP framework for this. The data is written to a table within the SQLite database (WAL mode activated) and states are updated by the machines using triggers.<p>Example of a trigger<p>CREATE TRIGGER message_added \nAFTER INSERT ON messages\nBEGIN\nINSERT OR REPLACE INTO states \nVALUES\n(\nnew.id,\nnew.status,\nnew.time_stamp,\nnew.current_present,\nnew.voltage_present)<p>This allows me to query the current status of a machine in real time. To do this, I again use a simple PHP function that provides the data via SSE. In the frontend, a simple Javascript method (plain vanilla JS) retrieves the JSON data and updates the HTML in real time.<p><pre><code>    const source_realtime = new EventSource(&quot;https:&#x2F;&#x2F;myapi&#x2F;sse_realtime_json&quot;);\n    source_realtime.onmessage = function(event) {\n        var json = JSON.parse(event.data); };\n</code></pre>\nFor a historical analysis - for example over 24 months - I create a CSV export from the SQLite database and convert the CSV files into Parquet format.<p>I use a simple BASH script that I execute regularly via CronJob.<p>Here is an excerpt<p># Loop through the arrays and export each table to a CSV, then convert it to a Parquet file and load into the DuckDB database\nfor (( i=0; i&lt;${arrayLength}; i++ ));\ndo\n  db=${databases[$i]}\n  table=${tables[$i]}<p><pre><code>  echo &quot;Processing $db - $table&quot;\n  \n  # Export the SQLite table to a CSV file\n  sqlite3 -header -csv $db &quot;SELECT * FROM $table;&quot; &gt; parquet&#x2F;$table.csv\n  \n  # Convert the CSV file to a Parquet file using DuckDB\n  $duckdb_executable $duckdb_database &lt;&lt;EOF\n\n -- Set configurations\n SET memory_limit=&#x27;2GB&#x27;;\n SET threads TO 2;\n SET enable_progress_bar=true;\n\n COPY (SELECT * FROM read_csv_auto(&#x27;parquet&#x2F;$table.csv&#x27;, header=True)) TO &#x27;parquet&#x2F;$table.parquet&#x27; (FORMAT &#x27;PARQUET&#x27;, CODEC &#x27;ZSTD&#x27;);\n CREATE TABLE $table AS SELECT * FROM read_parquet(&#x27;parquet&#x2F;$table.parquet&#x27;);</code></pre>\nEOF<p>Now finally my question:\nAm I overlooking something? This little system works well for currently 15 million events per month. No outtages, nothing like that.\nI read so much about fancy data pipelines, reactive frontend dashboards, lambda functions ...<p>Somehow my system feels &quot;too simple&quot;.\nSo I&#x27;m sharing it with you in the hope of getting feedback.",
+                "title": "Ask HN: Lightweight data analytics using SQLite, Bash and DuckDB – too simple?",
+                "updated_at": "2024-10-04T01:54:21Z"
+              },
+              {
+                "_highlightResult": {
+                  "author": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "skykery"
+                  },
+                  "story_text": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "Anthropic just launched their official Claude Code Review tool, pricing it at $15–$25 per PR. If your team is shipping 10+ PRs a day, that <em>mode</em>l scales terribly.<p>Even before their launch, I was running a custom local Claude agent for my team to review PRs. The feedback was great and it caught real bugs, but the workflow was a massive time sink. I was manually invoking &quot;claude --agent .. branch_name&quot;, grab the output, filter it and post the relevant comments.<p>So I built reviewd to automate the local execution: <a href=\"https://github.com/simion/reviewd\" rel=\"nofollow\">https://github.com/simion/reviewd</a><p>It is a Python-based background daemon that runs on your machine or a VPS.<p>How it works:\n1. It polls GitHub/BitBucket for open PRs.\n2. Creates a near-instant git worktree (no re-cloning).\n3. Optionally runs your actual local test/lint commands (the AI gets the stdout/stderr).\n4. Pipes the context into the Claude, Gemini, or Codex CLI you already have installed.\n5. Parses the JSON output and automatically posts structured inline and summary comments to the PR via Github/Bitbucket API.<p>The Echo Chamber Problem:\nBesides avoiding the $15/PR extortion fee, there's a technical reason to run this locally: avoiding the AI echo chamber. If your devs are using Claude to write the code, using Claude to review it means it's grading its own homework and shares the same blind spots. Because reviewd is <em>mode</em>l-agnostic, you can write with Claude, but configure the daemon to use Gemini or Codex for the review to get a true second opinion.<p>Under the hood:\n- Uses thread-safe <em>SQLite</em> in <em>WAL</em> <em>mode</em> to track state so it never double-posts.\n- Runs fully headless (systemd ready, no TTY needed).\n- Tool execution is sandboxed depending on the CLI (e.g., Claude's <i>--disallowedTools Write,Edit</i>).<p>It completely fixed the PR bottleneck for my team without adding another paid third-party CI integration.<p>Repo is here: <a href=\"https://github.com/simion/reviewd\" rel=\"nofollow\">https://github.com/simion/reviewd</a><p>Would love to hear your thoughts, or if you spot any edge cases I missed."
+                  },
+                  "title": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "Show HN: Reviewd – A free, local alternative to Claude Code Review(no API costs)"
+                  },
+                  "url": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "https://github.com/simion/reviewd"
+                  }
+                },
+                "_tags": [
+                  "story",
+                  "author_skykery",
+                  "story_47337920",
+                  "show_hn"
+                ],
+                "author": "skykery",
+                "created_at": "2026-03-11T16:43:53Z",
+                "created_at_i": 1773247433,
+                "num_comments": 0,
+                "objectID": "47337920",
+                "points": 4,
+                "story_id": 47337920,
+                "story_text": "Anthropic just launched their official Claude Code Review tool, pricing it at $15–$25 per PR. If your team is shipping 10+ PRs a day, that model scales terribly.<p>Even before their launch, I was running a custom local Claude agent for my team to review PRs. The feedback was great and it caught real bugs, but the workflow was a massive time sink. I was manually invoking &quot;claude --agent .. branch_name&quot;, grab the output, filter it and post the relevant comments.<p>So I built reviewd to automate the local execution: <a href=\"https:&#x2F;&#x2F;github.com&#x2F;simion&#x2F;reviewd\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;simion&#x2F;reviewd</a><p>It is a Python-based background daemon that runs on your machine or a VPS.<p>How it works:\n1. It polls GitHub&#x2F;BitBucket for open PRs.\n2. Creates a near-instant git worktree (no re-cloning).\n3. Optionally runs your actual local test&#x2F;lint commands (the AI gets the stdout&#x2F;stderr).\n4. Pipes the context into the Claude, Gemini, or Codex CLI you already have installed.\n5. Parses the JSON output and automatically posts structured inline and summary comments to the PR via Github&#x2F;Bitbucket API.<p>The Echo Chamber Problem:\nBesides avoiding the $15&#x2F;PR extortion fee, there&#x27;s a technical reason to run this locally: avoiding the AI echo chamber. If your devs are using Claude to write the code, using Claude to review it means it&#x27;s grading its own homework and shares the same blind spots. Because reviewd is model-agnostic, you can write with Claude, but configure the daemon to use Gemini or Codex for the review to get a true second opinion.<p>Under the hood:\n- Uses thread-safe SQLite in WAL mode to track state so it never double-posts.\n- Runs fully headless (systemd ready, no TTY needed).\n- Tool execution is sandboxed depending on the CLI (e.g., Claude&#x27;s <i>--disallowedTools Write,Edit</i>).<p>It completely fixed the PR bottleneck for my team without adding another paid third-party CI integration.<p>Repo is here: <a href=\"https:&#x2F;&#x2F;github.com&#x2F;simion&#x2F;reviewd\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;simion&#x2F;reviewd</a><p>Would love to hear your thoughts, or if you spot any edge cases I missed.",
+                "title": "Show HN: Reviewd – A free, local alternative to Claude Code Review(no API costs)",
+                "updated_at": "2026-03-11T21:51:25Z",
+                "url": "https://github.com/simion/reviewd"
+              },
+              {
+                "_highlightResult": {
+                  "author": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "zen-logic"
+                  },
+                  "story_text": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "Hi HN. I built File Hunter because I have a drawer full of USB drives and no idea what's on them without plugging each one in.<p>File Hunter is a self-hosted, web-based file manager. You point it at any folder — USB drive, network share, DVD — and it catalogs everything into <em>SQLite</em>. When you unplug the drive, the full catalog stays. You can browse, search, and review files on storage that isn't connected.<p>The other thing it does well is deduplication. A three-tier hashing strategy (file size → xxHash64 partial → SHA-256 full) finds exact duplicates across all your locations with minimal I/O. Then you can consolidate: keep one copy, stub the rest, full audit trail.<p>Some numbers: I run it on a catalog of ~7 million files across 9.6 TB and 10 locations. The UI stays responsive during scans.<p>Tech: Python, Starlette, uvicorn, <em>SQLite</em> (<em>WAL</em> <em>mode</em>), vanilla JavaScript. No frameworks, no build step, no npm. One curl command to install:<p><pre><code>    curl -fsSL https://filehunter.zenlogic.uk/install | bash\n</code></pre>\nIt's MIT-licensed and free. There's a paid Pro tier that adds remote agents (scan machines across the network into one catalog), but everything on the GitHub page is the free version and will stay that way.<p><pre><code>  Website: https://filehunter.zenlogic.uk\n  GitHub: https://github.com/zen-logic/file-hunter\n</code></pre>\nHappy to answer questions about the architecture, the dedup strategy, or anything else."
+                  },
+                  "title": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "Show HN: FileHunter, Self-hosted file manager that remembers disconnected drives"
+                  },
+                  "url": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "https://github.com/zen-logic/file-hunter"
+                  }
+                },
+                "_tags": [
+                  "story",
+                  "author_zen-logic",
+                  "story_47231092",
+                  "show_hn"
+                ],
+                "author": "zen-logic",
+                "children": [
+                  47244968
+                ],
+                "created_at": "2026-03-03T11:52:46Z",
+                "created_at_i": 1772538766,
+                "num_comments": 3,
+                "objectID": "47231092",
+                "points": 3,
+                "story_id": 47231092,
+                "story_text": "Hi HN. I built File Hunter because I have a drawer full of USB drives and no idea what&#x27;s on them without plugging each one in.<p>File Hunter is a self-hosted, web-based file manager. You point it at any folder — USB drive, network share, DVD — and it catalogs everything into SQLite. When you unplug the drive, the full catalog stays. You can browse, search, and review files on storage that isn&#x27;t connected.<p>The other thing it does well is deduplication. A three-tier hashing strategy (file size → xxHash64 partial → SHA-256 full) finds exact duplicates across all your locations with minimal I&#x2F;O. Then you can consolidate: keep one copy, stub the rest, full audit trail.<p>Some numbers: I run it on a catalog of ~7 million files across 9.6 TB and 10 locations. The UI stays responsive during scans.<p>Tech: Python, Starlette, uvicorn, SQLite (WAL mode), vanilla JavaScript. No frameworks, no build step, no npm. One curl command to install:<p><pre><code>    curl -fsSL https:&#x2F;&#x2F;filehunter.zenlogic.uk&#x2F;install | bash\n</code></pre>\nIt&#x27;s MIT-licensed and free. There&#x27;s a paid Pro tier that adds remote agents (scan machines across the network into one catalog), but everything on the GitHub page is the free version and will stay that way.<p><pre><code>  Website: https:&#x2F;&#x2F;filehunter.zenlogic.uk\n  GitHub: https:&#x2F;&#x2F;github.com&#x2F;zen-logic&#x2F;file-hunter\n</code></pre>\nHappy to answer questions about the architecture, the dedup strategy, or anything else.",
+                "title": "Show HN: FileHunter, Self-hosted file manager that remembers disconnected drives",
+                "updated_at": "2026-03-05T23:40:32Z",
+                "url": "https://github.com/zen-logic/file-hunter"
+              },
+              {
+                "_highlightResult": {
+                  "author": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "abdulbasitali"
+                  },
+                  "story_text": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "Hey HN,<p>I’ve been building agents recently, and I hit a problem: I fell asleep while a script was running, and my agent got stuck in a loop. I woke up to a drained OpenAI credit balance.<p>I looked for a tool to prevent this, but most solutions were heavy enterprise proxies or cloud dashboards. I just wanted a simple &quot;fuse&quot; that runs on my laptop and stops the bleeding before it hits the API.<p>So I built AgentFuse.<p>It is a lightweight, local library that acts as a circuit breaker for LLM calls.<p>Drop-in Shim: It wraps the openai client (and supports LangChain) so you don't have to rewrite your agent logic.<p>Local State: It uses <em>SQLite</em> in <em>WAL</em> <em>mode</em> to track spend across multiple concurrent agents/terminal tabs.<p>Hard Limits: It enforces a daily budget (e.g., stops execution at $5.00).<p>It’s open source and available on PyPI (pip install agent-fuse).<p>I’d love feedback on the implementation, specifically the <em>SQLite</em> concurrency logic! I tried to make it as robust as possible without needing a separate server process."
+                  },
+                  "title": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "Show HN: AgentFuse – A local circuit breaker to prevent $500 OpenAI bills"
+                  },
+                  "url": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "https://github.com/AbdulBasitA/agent-fuse"
+                  }
+                },
+                "_tags": [
+                  "story",
+                  "author_abdulbasitali",
+                  "story_46404312",
+                  "show_hn"
+                ],
+                "author": "abdulbasitali",
+                "children": [
+                  46404935
+                ],
+                "created_at": "2025-12-27T19:16:22Z",
+                "created_at_i": 1766862982,
+                "num_comments": 3,
+                "objectID": "46404312",
+                "points": 3,
+                "story_id": 46404312,
+                "story_text": "Hey HN,<p>I’ve been building agents recently, and I hit a problem: I fell asleep while a script was running, and my agent got stuck in a loop. I woke up to a drained OpenAI credit balance.<p>I looked for a tool to prevent this, but most solutions were heavy enterprise proxies or cloud dashboards. I just wanted a simple &quot;fuse&quot; that runs on my laptop and stops the bleeding before it hits the API.<p>So I built AgentFuse.<p>It is a lightweight, local library that acts as a circuit breaker for LLM calls.<p>Drop-in Shim: It wraps the openai client (and supports LangChain) so you don&#x27;t have to rewrite your agent logic.<p>Local State: It uses SQLite in WAL mode to track spend across multiple concurrent agents&#x2F;terminal tabs.<p>Hard Limits: It enforces a daily budget (e.g., stops execution at $5.00).<p>It’s open source and available on PyPI (pip install agent-fuse).<p>I’d love feedback on the implementation, specifically the SQLite concurrency logic! I tried to make it as robust as possible without needing a separate server process.",
+                "title": "Show HN: AgentFuse – A local circuit breaker to prevent $500 OpenAI bills",
+                "updated_at": "2026-03-05T23:14:07Z",
+                "url": "https://github.com/AbdulBasitA/agent-fuse"
+              },
+              {
+                "_highlightResult": {
+                  "author": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "Jahanzaib687"
+                  },
+                  "story_text": {
+                    "fullyHighlighted": false,
+                    "matchLevel": "full",
+                    "matchedWords": [
+                      "sqlite",
+                      "wal",
+                      "mode"
+                    ],
+                    "value": "Hi HN! Creator here.\nI built UAIP (Universal Agent Interoperability Protocol) - infrastructure that enables AI agents from different companies (OpenAI, Anthropic, Microsoft) to securely transact with each other.\nThe Problem:\nAs AI agents become autonomous economic actors, they need:<p>Cryptographic identity (not just API keys)\nSecure payment rails for cross-company transactions\nAutomated compliance (EU AI Act, SOC2, GDPR)\nForensic audit trails<p>The Solution:\n5-layer security stack combining:<p>Zero-Knowledge Proofs (Schnorr/Curve25519) for identity\nMulti-chain settlement (USDC on Base, Solana, Ethereum)\nRAG-based compliance auditing (Llama-3-Legal)\nEd25519 signatures for non-repudiation\nComplete audit logging<p>Technical Stack:<p>Backend: Python, FastAPI, <em>SQLite</em> (<em>WAL</em> <em>mode</em>)\nCryptography: NaCl, custom ZK-proof implementation\nBlockchain: Web3.py for multi-chain support\nCompliance: RAG with retrieval-augmented generation<p>Use Case:\nGPT agent pays Claude agent for data analysis:<p>Both prove identity via ZK-proofs\nTransaction checked for compliance\nSettled in USDC on Base (&lt;$0.01 fee)\nComplete audit trail generated<p>Why blockchain:<p>Neutral settlement layer (no single company controls it)\nInstant microtransactions (traditional payments don't work for $0.01-$10)\nProgrammable escrow (smart contracts)\nVerifiable computation (on-chain proofs)<p>Open source (FSL-1.1-Apache-2.0). Built over the last few months after hitting these problems in AI automation work.\nHappy to answer technical questions!\nGitHub: <a href=\"https://github.com/jahanzaibahmad112-dotcom/UAIP-Protocol\" rel=\"nofollow\">https://github.com/jahanzaibahmad112-dotcom/UAIP-Protocol</a>"
+                  },
+                  "title": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "Show HN: UAIP Protocol – Secure settlement layer for autonomous AI agents"
+                  },
+                  "url": {
+                    "matchLevel": "none",
+                    "matchedWords": [],
+                    "value": "https://github.com/jahanzaibahmad112-dotcom/UAIP-Protocol"
+                  }
+                },
+                "_tags": [
+                  "story",
+                  "author_Jahanzaib687",
+                  "story_46661335",
+                  "show_hn"
+                ],
+                "author": "Jahanzaib687",
+                "children": [
+                  46666196
+                ],
+                "created_at": "2026-01-17T19:42:32Z",
+                "created_at_i": 1768678952,
+                "num_comments": 1,
+                "objectID": "46661335",
+                "points": 3,
+                "story_id": 46661335,
+                "story_text": "Hi HN! Creator here.\nI built UAIP (Universal Agent Interoperability Protocol) - infrastructure that enables AI agents from different companies (OpenAI, Anthropic, Microsoft) to securely transact with each other.\nThe Problem:\nAs AI agents become autonomous economic actors, they need:<p>Cryptographic identity (not just API keys)\nSecure payment rails for cross-company transactions\nAutomated compliance (EU AI Act, SOC2, GDPR)\nForensic audit trails<p>The Solution:\n5-layer security stack combining:<p>Zero-Knowledge Proofs (Schnorr&#x2F;Curve25519) for identity\nMulti-chain settlement (USDC on Base, Solana, Ethereum)\nRAG-based compliance auditing (Llama-3-Legal)\nEd25519 signatures for non-repudiation\nComplete audit logging<p>Technical Stack:<p>Backend: Python, FastAPI, SQLite (WAL mode)\nCryptography: NaCl, custom ZK-proof implementation\nBlockchain: Web3.py for multi-chain support\nCompliance: RAG with retrieval-augmented generation<p>Use Case:\nGPT agent pays Claude agent for data analysis:<p>Both prove identity via ZK-proofs\nTransaction checked for compliance\nSettled in USDC on Base (&lt;$0.01 fee)\nComplete audit trail generated<p>Why blockchain:<p>Neutral settlement layer (no single company controls it)\nInstant microtransactions (traditional payments don&#x27;t work for $0.01-$10)\nProgrammable escrow (smart contracts)\nVerifiable computation (on-chain proofs)<p>Open source (FSL-1.1-Apache-2.0). Built over the last few months after hitting these problems in AI automation work.\nHappy to answer technical questions!\nGitHub: <a href=\"https:&#x2F;&#x2F;github.com&#x2F;jahanzaibahmad112-dotcom&#x2F;UAIP-Protocol\" rel=\"nofollow\">https:&#x2F;&#x2F;github.com&#x2F;jahanzaibahmad112-dotcom&#x2F;UAIP-Protocol</a>",
+                "title": "Show HN: UAIP Protocol – Secure settlement layer for autonomous AI agents",
+                "updated_at": "2026-03-05T23:26:55Z",
+                "url": "https://github.com/jahanzaibahmad112-dotcom/UAIP-Protocol"
+              }
+            ],
+            "hitsPerPage": 10,
+            "nbHits": 34,
+            "nbPages": 4,
+            "page": 0,
+            "params": "query=sqlite+wal+mode&tags=story&hitsPerPage=10&advancedSyntax=true&analyticsTags=backend",
+            "processingTimeMS": 10,
+            "processingTimingsMS": {
+              "_request": {
+                "queue": 30,
+                "roundTrip": 26
+              },
+              "afterFetch": {
+                "format": {
+                  "highlighting": 1,
+                  "total": 1
+                },
+                "merge": {
+                  "total": 2
+                },
+                "total": 2
+              },
+              "fetch": {
+                "query": 7,
+                "total": 8
+              },
+              "total": 11
+            },
+            "query": "sqlite wal mode",
+            "serverTimeMS": 42
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "hits",
+    "count": 5
+  }
+}

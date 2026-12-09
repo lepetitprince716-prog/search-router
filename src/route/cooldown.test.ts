@@ -33,6 +33,11 @@ describe("quota", () => {
   test("a resumeAt in the past is ignored", () => {
     expect(cooldownFor({ type: "quota", resumeAt: NOW - 1, detail: "" }, daily, NOW, 0)?.untilTs).toBe(Date.parse("2026-11-18T00:00:00Z"));
   });
+  test("an out-of-range quota reset cannot put an invalid date in the ledger", () => {
+    for (const resumeAt of [1e17, Infinity]) {
+      expect(cooldownFor({ type: "quota", resumeAt, detail: "" }, daily, NOW, 0)?.untilTs).toBe(NOW + 31 * 86_400_000);
+    }
+  });
 });
 
 describe("throttled", () => {
@@ -40,6 +45,16 @@ describe("throttled", () => {
     expect(cooldownFor({ type: "throttled", retryAfterMs: 7000, detail: "" }, daily, NOW, 0)).toEqual({ backend: "d", untilTs: NOW + 7000, reason: "throttled" });
     expect(cooldownFor({ type: "throttled", retryAfterMs: null, detail: "" }, daily, NOW, 0)?.untilTs).toBe(NOW + THROTTLE_DEFAULT_MS);
     expect(THROTTLE_DEFAULT_MS).toBe(60_000);
+  });
+  test("an oversized retryAfterMs is bounded even when the backend did not use the MCP parser", () => {
+    for (const retryAfterMs of [1e17, Infinity]) {
+      expect(cooldownFor({ type: "throttled", retryAfterMs, detail: "" }, daily, NOW, 0)?.untilTs).toBe(NOW + 31 * 86_400_000);
+    }
+  });
+  test("a negative or NaN retryAfterMs uses the ladder", () => {
+    for (const retryAfterMs of [-1, NaN]) {
+      expect(cooldownFor({ type: "throttled", retryAfterMs, detail: "" }, daily, NOW, 2)?.untilTs).toBe(NOW + 300_000);
+    }
   });
 });
 
@@ -77,6 +92,21 @@ describe("settleCall with the ledger", () => {
   const throttled = { type: "throttled", retryAfterMs: null, detail: "" } as const;
   const empty = { type: "empty" } as const;
   const DAY = 86_400_000;
+
+  test("a permanent failure ends a transient streak, even after its cooldown expires", () => {
+    const transient = { type: "failed", transient: true, detail: "timeout" } as const;
+    const permanent = { type: "failed", transient: false, detail: "bad credentials" } as const;
+    const resumed = NOW + PERMANENT_FAILURE_MS;
+    settleCall(ledger, daily, call("failed", NOW - 1), transient);
+    settleCall(ledger, daily, call("failed", NOW), permanent);
+    expect(ledger.cooldown("d", NOW)).toEqual({ backend: "d", untilTs: resumed, reason: "failed-permanent" });
+
+    settleCall(ledger, daily, call("failed", resumed), transient);
+    settleCall(ledger, daily, call("failed", resumed + 1), transient);
+    expect(ledger.cooldown("d", resumed + 1)).toBeNull();
+    settleCall(ledger, daily, call("failed", resumed + 2), transient);
+    expect(ledger.cooldown("d", resumed + 2)).toEqual({ backend: "d", untilTs: resumed + 2 + TRANSIENT_FAILURE_MS, reason: "failed" });
+  });
 
   test("five rejected in a row write a one-hour cooldown, four do not", () => {
     for (let i = 0; i < 4; i++) settleCall(ledger, daily, call("rejected", NOW + i), rejected);

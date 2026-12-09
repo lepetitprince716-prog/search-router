@@ -64,6 +64,13 @@ describe("readWith", () => {
     expect((await readWith(URL, 100, onlyCooling)).verdict).toBe("read");
   });
 
+  test("an expired reader cooldown does not change registry order", async () => {
+    const end = Date.parse("2026-11-17T12:00:00Z");
+    const d = deps([reader("a", page("a")), reader("b", page("b"))], { now: () => end });
+    d.ledger.setCooldown({ backend: "a", untilTs: end, reason: "throttled" });
+    expect((await readWith(URL, 100, d)).page?.backend).toBe("a");
+  });
+
   test("all readers failing is unreadable, with each outcome listed", async () => {
     const d = deps([reader("a", { type: "quota", resumeAt: null, detail: "q" }), reader("b", { type: "failed", transient: false, detail: "x" })]);
     expect(await readWith(URL, 100, d)).toMatchObject({
@@ -130,6 +137,18 @@ describe("a page that cannot be read is not the reader's fault", () => {
     const d = deps([reader("a", { type: "rejected", detail: "404" })]);
     for (let i = 0; i < 8; i++) await readWith(`https://e.com/gone-${i}`, 100, d);
     expect(d.ledger.cooldown("a", Date.now())).toBeNull();
+  });
+
+  test("a dead page ends the failure streak without starting a cooldown", async () => {
+    const now = Date.parse("2026-11-17T12:00:00Z");
+    const failed = { type: "failed", transient: true, detail: "timeout" } as const;
+    const rejected = { type: "rejected", detail: "404" } as const;
+    const d = deps([], { now: () => now });
+    for (const outcome of [failed, failed, rejected, failed]) {
+      await readWith(URL, 100, { ...d, readers: [reader("a", outcome)] });
+    }
+    expect(d.ledger.consecutiveFailures("a")).toBe(1);
+    expect(d.ledger.cooldown("a", now)).toBeNull();
   });
 
   test("an injected empty fault is the same, not a one-hour cooldown", async () => {

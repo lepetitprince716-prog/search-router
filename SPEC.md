@@ -179,12 +179,12 @@ Considered and left out, so nobody adds them by habit:
 - With `site` or `after` set, off-domain hits and hits dated before `after` (undated hits stay) are dropped from every backend's answer before anything else looks at it, and an answer with none left is `empty` so execution fails over to the next backend. A service may ignore the filter it was sent.
 - A backend started because the calls before it ended is a failover, not a hedge: `hedged` is false for it.
 - A session backend that answers 400 or 404 to a call carrying the session header gets one fresh `initialize` and one retry before the call counts as `rejected`.
-- A ledger write that fails is logged to stderr and the search goes on: accounting never costs the caller a result. The same holds for reading the ledger: one snapshot is taken per search, before planning, and handed to the plan and the executor; a snapshot that fails gives an empty one (backends in registry order, nothing known about cooldowns or budgets) and one line on stderr, and the search goes on. A cooldown read for a page reader that fails counts as no cooldown.
+- A ledger write that fails is logged to stderr and the search goes on: accounting never costs the caller a result. The same holds for reading the ledger: one snapshot is taken per search, before planning, and handed to the plan and the executor; a snapshot that fails gives an empty one (backends in registry order, nothing known about cooldowns or budgets) and one line on stderr, and the search goes on. A cooldown read for a page reader that fails counts as no cooldown. Opening the ledger is held to the same rule: a file that cannot be opened (not a database, a folder that cannot be written, a lock held past the wait) gives the process an empty ledger in memory and one line on stderr, and the file is left as it is.
 - Nothing a backend, a reader or the ledger does ends a long-lived process. `budget` and `costOf` are read once per backend and a throw there makes that backend answer as a transient `failed` at cost 0 without being called; an error in the code that settles a call turns that call into a transient `failed` and the search carries on; a timer that stops a call is guarded the same way. Behind those, the MCP server and the background process listen for unhandled rejections and uncaught exceptions: each one becomes a single line (`unhandled rejection: <message>` or `uncaught exception: <message>`, the message only, at most 300 characters, no stack) and the process keeps serving. The line goes to standard error in the MCP server and to the log file in the background process. Every line either process writes about itself is redacted first: URLs lose their query string, fragment and credentials, header and key-like values (`authorization`, `cookie`, `x-api-key`, `token=…`, `Bearer …`) become `[hidden]`, and the value of every key the process holds becomes `[key]`.
 - Sessions and connections shared between calls (an MCP `initialize`) are never tied to one caller's `AbortSignal`; they run under their own timeout.
 - First `hits` wins; the others are aborted through their `AbortSignal`. An aborted call on a metered backend is charged in full in the ledger.
 - `need: "verify"` starts the first two backends of different families together and waits for both, up to the deadline.
-- Per-call timeout 8 s, overall deadline 10 s. Both are configuration.
+- Per-call timeout defaults to 8 s and the overall deadline to 10 s. Overrides MUST be positive whole milliseconds. Values above 715,826,215 for `SEARCH_ROUTER_CALL_TIMEOUT_MS`, 2,147,478,647 for `SEARCH_ROUTER_DEADLINE_MS`, or 2,147,483,647 for `SEARCH_ROUTER_HEDGE_MS` are rejected. The call and deadline caps leave room for the CLI to wait for three sequential readers or one search, plus a 5 s margin.
 - Every outcome is written to the ledger, including aborted and failed calls.
 
 ### Fan-out
@@ -211,7 +211,7 @@ Cooldowns set by outcomes:
 | `failed`, transient, 3 in a row | 5 minutes |
 | `failed`, not transient | 1 hour |
 
-A cooldown is never shortened by a later, shorter one.
+A backend-supplied wait or quota reset time is capped at 31 days. A `Retry-After` header supplies a wait only if it is whole seconds or an HTTP date. A cooldown is never shortened by a later, shorter one.
 
 ## Decision API
 
@@ -270,7 +270,7 @@ Text is neutralized and reported, never silently dropped: a security article quo
 
 SQLite at `$SEARCH_ROUTER_HOME/ledger.db` (default `~/.search-router/`). Several processes may share it: WAL mode, short transactions. Opening the file may wait up to 3 s for a lock (switching to WAL needs one); after that every statement waits at most 250 ms. The ledger runs on the event loop of a process that answers searches, so a lock another process holds costs a search a quarter of a second at most: the failed write is logged and the search goes on. A write that gives up after the 250 ms wait loses that call's spend record, so a budget can read slightly low.
 
-- `calls(ts, backend, outcome, latency_ms, cost, query_hash)`: queries are stored only as a hash. Decision providers and readers are rows like backends. `outcome` is one of the `Outcome` types, `aborted`, or `blocked` (a decision provider refused the text for its content).
+- `calls(ts, backend, outcome, latency_ms, cost, query_hash, transient)`: queries are stored only as a hash. Decision providers and readers are rows like backends. `outcome` is one of the `Outcome` types, `aborted`, or `blocked` (a decision provider refused the text for its content). For `failed` calls, `transient` is 1 for a transient failure and 0 for a permanent one; older rows keep their history with `NULL` for the unknown flag. Only known transient failures count toward the three-failure cooldown. A permanent or unclassified failure ends that run; aborted calls are ignored.
 - `cooldowns(backend primary key, until_ts, reason)`.
 
 - Index `(backend, ts)`. The per-backend questions (consecutive failures, the throttle run, recent latency, recent misses) each end in a `LIMIT` or a range on that index, so what they read does not grow with the ledger. The throttle run looks at the newest 50 calls that are `throttled`, `hits` or `empty`: the cooldown ladder has four steps. Recent misses are read from the newest 20 calls that were not aborted.

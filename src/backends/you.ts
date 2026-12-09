@@ -8,13 +8,16 @@ import { QUALITY } from "./quality.ts";
 import { makeHits, objectsIn, truncate, type RawHit } from "./hit.ts";
 import { McpClient } from "./mcp.ts";
 
-const URL = "https://api.you.com/mcp?profile=free";
+export const MCP_URL = "https://api.you.com/mcp?profile=free";
 const DAILY_LIMIT = 100;
 const MAX_QUERY_CHARS = 400;
 
 export function youQuery(req: SearchRequest): string {
-  const withSite = req.site === null ? req.query : `${req.query} site:${req.site}`;
-  return truncate(withSite, MAX_QUERY_CHARS);
+  const suffix = req.site === null ? "" : ` site:${req.site}`;
+  const room = MAX_QUERY_CHARS - suffix.length;
+  // If a domain cannot fit at all, makeHits still applies the site filter locally.
+  if (room <= 0) return truncate(req.query, MAX_QUERY_CHARS);
+  return truncate(req.query, room) + suffix;
 }
 
 /** `freshness` accepts a range `YYYY-MM-DDtoYYYY-MM-DD`. */
@@ -48,7 +51,7 @@ export function parseYouResults(value: unknown, limit: number): RawHit[] | null 
   }));
 }
 
-export function createYou(client: McpClient = new McpClient({ url: URL, session: false }), clock: () => Date = () => new Date()): Backend {
+export function createYou(client: McpClient = new McpClient({ url: MCP_URL, session: false }), clock: () => Date = () => new Date()): Backend {
   return {
     id: "you",
     family: "you",

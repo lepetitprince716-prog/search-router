@@ -1,0 +1,286 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "context7",
+  "case": "search",
+  "input": "rust async runtime",
+  "keys": [
+    "CONTEXT7_API_KEY"
+  ],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://context7.com/api/v3/search?query=rust+async+runtime&type=json",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "ratelimit-remaining": "968"
+        },
+        "body": {
+          "json": {
+            "codeSnippets": [
+              {
+                "codeTitle": "Runtime::spawn()",
+                "codeDescription": "Spawns a future onto the Tokio runtime. The future will start running in the background immediately when `spawn` is called, even if you don't await the returned `JoinHandle` (assuming that the runtime is running).",
+                "codeLanguage": "APIDOC",
+                "codeTokens": 265,
+                "codeId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "pageTitle": "Unknown",
+                "codeList": [
+                  {
+                    "language": "APIDOC",
+                    "code": "## Runtime::spawn()\n\n### Description\nSpawns a future onto the Tokio runtime. The future will start running in the background immediately when `spawn` is called, even if you don't await the returned `JoinHandle` (assuming that the runtime is running).\n\n### Method\nMethod\n\n### Signature\n```rust\npub fn spawn<F>(&self, future: F) -> JoinHandle<F::Output> ⓘ\nwhere\n    F: Future + Send + 'static,\n    F::Output: Send + 'static,\n```\n\n### Parameters\n- `future` (F) - Required - The future to spawn onto the runtime.\n\n### Returns\n- `JoinHandle<F::Output>` - A handle to the spawned task.\n\n### Example\n```rust\nuse tokio::runtime::Runtime;\n\n// Create the runtime\nlet rt = Runtime::new().unwrap();\n\n// Spawn a future onto the runtime\nrt.spawn(async {\n    println!(\"now running on a worker thread\");\n});\n```"
+                  }
+                ],
+                "generationDate": "2026-11-01T23:23:35.582Z",
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 1
+              },
+              {
+                "codeTitle": "Runtime::block_on",
+                "codeDescription": "Runs a future to completion on the Tokio runtime, blocking the current thread until the future completes and yielding its resolved result. Any tasks or timers spawned internally by the future will be executed on the runtime.",
+                "codeLanguage": "APIDOC",
+                "codeTokens": 269,
+                "codeId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "pageTitle": "Unknown",
+                "codeList": [
+                  {
+                    "language": "APIDOC",
+                    "code": "## Runtime::block_on\n\n### Description\nRuns a future to completion on the Tokio runtime. This is the runtime's entry point. It runs the given future on the current thread, blocking until it is complete, and yielding its resolved result. Any tasks or timers which the future spawns internally will be executed on the runtime.\n\n### Method\nblock_on\n\n### Signature\npub fn block_on<F: Future>(&self, future: F) -> F::Output\n\n### Parameters\n- **future** (F) - Required - The future to run to completion.\n\n### Return Value\n- **F::Output** - The resolved result of the future.\n\n### Panics\nThis function panics if the provided future panics, or if called within an asynchronous execution context.\n\n### Examples\n```rust\nuse tokio::runtime::Runtime;\n\n// Create the runtime\nlet rt  = Runtime::new().unwrap();\n\n// Execute the future, blocking the current thread until completion\nrt.block_on(async {\n    println!(\"hello\");\n});\n```"
+                  }
+                ],
+                "generationDate": "2026-11-01T23:23:35.582Z",
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 2
+              },
+              {
+                "codeTitle": "Create Runtime and Get Handle for block_on",
+                "codeDescription": "Creates a Tokio runtime, obtains a handle via rt.handle(), and uses handle.block_on to execute an async block, blocking the current thread until completion. The example is wrapped in a cfg(not(target_family = \"wasm\")) guard.",
+                "codeLanguage": "rust",
+                "codeTokens": 144,
+                "codeId": "https://docs.rs/tokio/latest/src/tokio/runtime/handle.rs.html",
+                "pageTitle": "tokio::runtime::Handle Documentation",
+                "codeList": [
+                  {
+                    "language": "rust",
+                    "code": "# #[cfg(not(target_family = \"wasm\"))]\n# {\nuse tokio::runtime::Runtime;\n\n// Create the runtime\nlet rt  = Runtime::new().unwrap();\n\n// Get a handle from this runtime\nlet handle = rt.handle();\n\n// Execute the future, blocking the current thread until completion\nhandle.block_on(async {\n    println!(\"hello\");\n});\n# }"
+                  }
+                ],
+                "generationDate": "2026-11-28T14:22:15.736Z",
+                "libraryId": "/websites/rs_tokio",
+                "rank": 4
+              },
+              {
+                "codeTitle": "Runtime::enter",
+                "codeDescription": "Enters the runtime context, allowing the current thread to use the runtime's executor for spawning tasks. This is useful when calling functions that use tokio::spawn outside of a runtime context.",
+                "codeLanguage": "APIDOC",
+                "codeTokens": 307,
+                "codeId": "https://docs.rs/tokio/latest/src/tokio/runtime/runtime.rs.html",
+                "pageTitle": "Unknown",
+                "codeList": [
+                  {
+                    "language": "APIDOC",
+                    "code": "## Runtime::enter\n\n### Description\nEnters the runtime context, allowing the current thread to use the runtime's executor for spawning tasks. This is useful when calling functions that use tokio::spawn outside of a runtime context.\n\n### Method\nenter\n\n### Signature\npub fn enter(&self) -> EnterGuard<'_>\n\n### Parameters\n- **self** (&Runtime) - Required - The runtime instance.\n\n### Returns\n- **EnterGuard<'_>** - A guard that, when dropped, exits the runtime context.\n\n### Example\n```rust\nuse tokio::task::JoinHandle;\n\nfn function_that_spawns(msg: String) -> JoinHandle<()> {\n    // Had we not used `rt.enter` below, this would panic.\n    tokio::spawn(async move {\n        println!(\"{}\", msg);\n    })\n}\n\nfn main() {\n    let rt = Runtime::new().unwrap();\n\n    let s = \"Hello World!\".to_string();\n\n    // By entering the context, we tie `tokio::spawn` to this executor.\n    let _guard = rt.enter();\n    let handle = function_that_spawns(s);\n\n    // Wait for the task before we end the test.\n    rt.block_on(handle).unwrap();\n}\n```"
+                  }
+                ],
+                "generationDate": "2026-11-28T14:22:21.550Z",
+                "libraryId": "/websites/rs_tokio",
+                "rank": 6
+              },
+              {
+                "codeTitle": "build",
+                "codeDescription": "Creates the configured `Runtime`. The returned `Runtime` instance is ready to spawn tasks.",
+                "codeLanguage": "APIDOC",
+                "codeTokens": 183,
+                "codeId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Builder.html",
+                "pageTitle": "tokio::runtime::Builder Documentation",
+                "codeList": [
+                  {
+                    "language": "APIDOC",
+                    "code": "## build\n\n### Description\nCreates the configured `Runtime`. The returned `Runtime` instance is ready to spawn tasks.\n\n### Method\nBuilder method\n\n### Signature\n`pub fn build(&mut self) -> Result<Runtime>`\n\n### Returns\n- `Result<Runtime>` - The configured runtime, or an error if the I/O driver or other OS resources required by the runtime cannot be initialized.\n\n### Errors\nReturns an error if the I/O driver or other OS resources required by the runtime cannot be initialized.\n\n### Example\n```rust\nuse tokio::runtime::Builder;\n\nlet rt  = Builder::new_multi_thread().build().unwrap();\n\nrt.block_on(async {\n    println!(\"Hello from the Tokio runtime\");\n});\n```"
+                  }
+                ],
+                "generationDate": "2026-11-01T23:22:38.891Z",
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 7
+              },
+              {
+                "codeTitle": "Create Runtime and Spawn Echo Server",
+                "codeDescription": "Shows how to create a Tokio runtime with Runtime::new() and use block_on to run an async echo server that accepts TCP connections and echoes data back. The example includes error handling for socket read/write failures.",
+                "codeLanguage": "rust",
+                "codeTokens": 319,
+                "codeId": "https://docs.rs/tokio/latest/src/tokio/runtime/mod.rs.html?search=",
+                "pageTitle": "Tokio Runtime Module Documentation",
+                "codeList": [
+                  {
+                    "language": "rust",
+                    "code": "//!     // Create the runtime\n//!     let rt  = Runtime::new()?;\n//!\n//!     // Spawn the root task\n//!     rt.block_on(async {\n//!         let listener = TcpListener::bind(\"127.0.0.1:8080\").await?;\n//!\n//!         loop {\n//!             let (mut socket, _) = listener.accept().await?;\n//!\n//!             tokio::spawn(async move {\n//!                 let mut buf = [0; 1024];\n//!\n//!                 // In a loop, read data from the socket and write the data back.\n//!                 loop {\n//!                     let n = match socket.read(&mut buf).await {\n//!                         // socket closed\n//!                         Ok(0) => return,\n//!                         Ok(n) => n,\n//!                         Err(e) => {\n//!                             println!(\"failed to read from socket; err = {:?}\", e);\n//!                             return;\n//!                         }\n//!                     };\n//!\n//!                     // Write the data back\n//!                     if let Err(e) = socket.write_all(&buf[0..n]).await {\n//!                         println!(\"failed to write to socket; err = {:?}\", e);\n//!                         return;\n//!                     }\n//!                 }\n//!             });\n//!         }\n//!     })\n//! }\n//! # }"
+                  }
+                ],
+                "generationDate": "2026-11-28T14:24:47.850Z",
+                "libraryId": "/websites/rs_tokio",
+                "rank": 8
+              }
+            ],
+            "infoSnippets": [
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Implementations > impl Runtime > pub fn spawn<F>(&self, future: F) -> JoinHandle<F::Output\\> ⓘ",
+                "content": "#### pub fn spawn<F>(&self, future: F) -> JoinHandle<F::Output\\> ⓘ\n\nwhere F: Future + Send + 'static, F::Output: Send + 'static,\n\nSpawns a future onto the Tokio runtime.\n\nThis spawns the given future onto the runtime’s executor, usually a thread pool. The thread pool is then responsible for polling the future until it completes.\n\nThe provided future will start running in the background immediately when `spawn` is called, even if you don’t await the returned `JoinHandle` (assuming that the runtime is running).\n\nSee module level documentation for more details.\n\n##### Examples\n\n```\nuse tokio::runtime::Runtime;\n\n// Create the runtime\nlet rt = Runtime::new().unwrap();\n\n// Spawn a future onto the runtime\nrt.spawn(async {\n    println!(\"now running on a worker thread\");\n});\n```",
+                "contentTokens": 177,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 3
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/src/tokio/runtime/runtime.rs.html",
+                "breadcrumb": "tokio/runtime/",
+                "content": "/// Runs a future to completion on the Tokio runtime. This is the\n/// runtime's entry point.\n///\n/// This runs the given future on the current thread, blocking until it is\n/// complete, and yielding its resolved result. Any tasks or timers\n/// which the future spawns internally will be executed on the runtime.\n///\n/// # Non-worker future\n///\n/// Note that the future required by this function does not run as a\n/// worker. The expectation is that other tasks are spawned by the future here.\n/// Awaiting on other futures from the future provided here will not\n/// perform as fast as those spawned as workers.\n///\n/// # Multi thread scheduler\n///\n/// When the multi thread scheduler is used this will allow futures\n/// to run within the io driver and timer context of the overall runtime.\n///\n/// Any spawned tasks will continue running after `block_on` returns.\n///\n/// # Current thread scheduler\n///\n/// When the current thread scheduler is enabled `block_on`\n/// can be called concurrently from multiple threads. The first call\n/// will take ownership of the io and timer drivers. This means\n/// other threads which do not own the drivers will hook into that one.\n/// When the first `block_on` completes, other threads will be able to\n/// \"steal\" the driver to allow continued execution of their futures.\n///\n/// Any spawned tasks will be suspended after `block_on` returns. Calling\n/// `block_on` again will resume previously spawned tasks.\n///\n/// # Panics\n///\n/// This function panics if the provided future panics, or if called within an\n/// asynchronous execution context.",
+                "contentTokens": 333,
+                "libraryId": "/websites/rs_tokio",
+                "rank": 5
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Implementations > impl Runtime > pub fn spawn\\_blocking<F, R>(&self, func: F) -> JoinHandle<R> ⓘ",
+                "content": "#### pub fn spawn\\_blocking<F, R>(&self, func: F) -> JoinHandle<R> ⓘ\n\nwhere F: FnOnce() -> R + Send + 'static, R: Send + 'static,\n\nRuns the provided function on an executor dedicated to blocking operations.\n\n##### Examples\n\n```\nuse tokio::runtime::Runtime;\n\n// Create the runtime\nlet rt = Runtime::new().unwrap();\n\n// Spawn a blocking function onto the runtime\nrt.spawn_blocking(|| {\n    println!(\"now running on a worker thread\");\n});\n```",
+                "contentTokens": 109,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 9
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Runtime",
+                "content": "#### pub fn shutdown\\_background(self)\n\nShuts down the runtime, without waiting for any spawned work to stop.\n\nThis can be useful if you want to drop a runtime from within another runtime. Normally, dropping a runtime will block indefinitely for spawned blocking tasks to complete, which would normally not be permitted within an asynchronous context. By calling `shutdown_background()`, you can drop the runtime from such a context.\n\nNote however, that because we do not wait for any blocking tasks to complete, this may result in a resource leak (in that any blocking tasks are still running until they return.\n\nSee the struct level documentation for more details.\n\nThis function is equivalent to calling `shutdown_timeout(Duration::from_nanos(0))`.",
+                "contentTokens": 145,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 10
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Trait Implementations > impl Drop for Runtime",
+                "content": "#### fn drop(&mut self)\n\nExecutes the destructor for this type. Read more",
+                "contentTokens": 17,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 11
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Implementations > impl Runtime > pub fn handle(&self) -> &Handle",
+                "content": "#### pub fn handle(&self) -> &Handle\n\nReturns a handle to the runtime’s spawner.\n\nThe returned handle can be used to spawn tasks that run on this runtime, and can be cloned to allow moving the `Handle` to other threads.\n\nCalling `Handle::block_on` on a handle to a `current_thread` runtime is error-prone. Refer to the documentation of `Handle::block_on` for more.\n\n##### Examples\n\n```\nuse tokio::runtime::Runtime;\n\nlet rt = Runtime::new()\n    .unwrap();\n\nlet handle = rt.handle();\n\n// Use the handle...\n```",
+                "contentTokens": 123,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 12
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Runtime",
+                "content": "#### pub fn enter(&self) -> EnterGuard<'\\_>\n\nEnters the runtime context.\n\nThis allows you to construct types that must have an executor available on creation such as `Sleep` or `TcpStream`. It will also allow you to call methods such as `tokio::spawn`.",
+                "contentTokens": 60,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 13
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "tokio::runtime > Struct Runtime",
+                "content": "The Tokio runtime.\n\nThe runtime provides an I/O driver, task scheduler, timer, and blocking pool, necessary for running asynchronous tasks.\n\nInstances of `Runtime` can be created using `new`, or `Builder`. However, most users will use the `#[tokio::main]` annotation on their entry point instead.\n\nSee module level documentation for more details.",
+                "contentTokens": 74,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 14
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Implementations > impl Runtime > pub fn new() -> Result<Runtime\\>",
+                "content": "#### pub fn new() -> Result<Runtime\\>\n\nAvailable on **crate feature `rt-multi-thread`** only.\n\nCreates a new runtime instance with default configuration values.\n\nThis results in the multi threaded scheduler, I/O driver, and time driver being initialized.\n\nMost applications will not need to call this function directly. Instead, they will use the `#[tokio::main]` attribute. When a more complex configuration is necessary, the runtime builder may be used.\n\nSee module level documentation for more details.\n\n##### Examples\n\nCreating a new `Runtime` with default configuration values.\n\n```\nuse tokio::runtime::Runtime;\n\nlet rt = Runtime::new()\n    .unwrap();\n\n// Use the runtime...\n```\n\n##### Errors\n\nReturns an error if the I/O driver or other OS resources required by the runtime cannot be initialized.",
+                "contentTokens": 167,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 15
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Runtime",
+                "content": "#### pub fn shutdown\\_timeout(self, duration: Duration)\n\nShuts down the runtime, waiting for at most `duration` for all spawned work to stop.\n\nSee the struct level documentation for more details.",
+                "contentTokens": 41,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 16
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "tokio::runtime > Struct Runtime > Shutdown",
+                "content": "Shutting down the runtime is done by dropping the value, or calling `shutdown_background` or `shutdown_timeout`.\n\nTasks spawned through `Runtime::spawn` keep running until they yield. Then they are dropped. They are not _guaranteed_ to run to completion, but _might_ do so if they do not yield until completion.\n\nBlocking functions spawned through `Runtime::spawn_blocking` keep running until they return.\n\nThe thread initiating the shutdown blocks until all spawned work has been stopped. This can take an indefinite amount of time. The `Drop` implementation waits forever for this.\n\nThe `shutdown_background` and `shutdown_timeout` methods can be used if waiting forever is undesired. When the timeout is reached, spawned work that did not stop in time and threads running it are leaked. The work continues to run until one of the stopping conditions is fulfilled, but the thread initiating the shutdown is unblocked.\n\nOnce the runtime has been dropped, any outstanding I/O resources bound to it will no longer function. Calling any method on them will result in an error.",
+                "contentTokens": 215,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 17
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Trait Implementations > impl Debug for Runtime",
+                "content": "#### fn fmt(&self, f: &mut Formatter<'\\_>) -> Result\n\nFormats the value using the given formatter. Read more",
+                "contentTokens": 28,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 18
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Sharing",
+                "content": "## Sharing\n\nThere are several ways to establish shared access to a Tokio runtime:\n\n- Using an `Arc<Runtime>`.\n- Using a `Handle`.\n- Entering the runtime context.\n\nUsing an `Arc<Runtime>` or `Handle` allows you to do various things with the runtime such as spawning new tasks or entering the runtime context. Both types can be cloned to create a new handle that allows access to the same runtime. By passing clones into different tasks or threads, you will be able to access the runtime from those tasks or threads.\n\nThe difference between `Arc<Runtime>` and `Handle` is that an `Arc<Runtime>` will prevent the runtime from shutting down, whereas a `Handle` does not prevent that. This is because shutdown of the runtime happens when the destructor of the `Runtime` object runs.\n\nCalls to `shutdown_background` and `shutdown_timeout` require exclusive ownership of the `Runtime` type. When using an `Arc<Runtime>`, this can be achieved via `Arc::try_unwrap` when only one strong count reference is left over.\n\nThe runtime context is entered using the `Runtime::enter` or `Handle::enter` methods, which use a thread-local variable to store the current runtime. Whenever you are inside the runtime context, methods such as `tokio::spawn` will use the runtime whose context you are inside.",
+                "contentTokens": 279,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 19
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Trait Implementations > impl Drop for Runtime",
+                "content": "#### fn pin\\_drop(self: Pin<&mut Self>)\n\n🔬This is a nightly-only experimental API. (`pin_ergonomics`)\n\nExecute the destructor for this type, but different to `Drop::drop`, it requires `self` to be pinned. Read more",
+                "contentTokens": 58,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 20
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Runtime",
+                "content": "#### pub fn metrics(&self) -> RuntimeMetrics\n\nReturns a view that lets you get information about how the runtime is performing.",
+                "contentTokens": 26,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 21
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Runtime",
+                "content": "#### pub fn block\\_on<F: Future\\>(&self, future: F) -> F::Output\n\nRuns a future to completion on the Tokio runtime. This is the runtime’s entry point.\n\nThis runs the given future on the current thread, blocking until it is complete, and yielding its resolved result. Any tasks or timers which the future spawns internally will be executed on the runtime.\n\n##### Non-worker future\n\nNote that the future required by this function does not run as a worker. The expectation is that other tasks are spawned by the future here. Awaiting on other futures from the future provided here will not perform as fast as those spawned as workers.\n\n##### Multi thread scheduler\n\nWhen the multi thread scheduler is used this will allow futures to run within the io driver and timer context of the overall runtime.\n\nAny spawned tasks will continue running after `block_on` returns.\n\n##### Current thread scheduler\n\nWhen the current thread scheduler is enabled `block_on` can be called concurrently from multiple threads. The first call will take ownership of the io and timer drivers. This means other threads which do not own the drivers will hook into that one. When the first `block_on` completes, other threads will be able to “steal” the driver to allow continued execution of their futures.\n\nAny spawned tasks will be suspended after `block_on` returns. Calling `block_on` again will resume previously spawned tasks.\n\n##### Panics\n\nThis function panics if the provided future panics, or if called within an asynchronous execution context.",
+                "contentTokens": 307,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 22
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Blanket Implementations > impl<T> BorrowMut<T> for T",
+                "content": "#### fn borrow\\_mut(&mut self) -> &mut T\n\nMutably borrows from an owned value. Read more",
+                "contentTokens": 25,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 23
+              },
+              {
+                "pageId": "https://docs.rs/tokio/latest/tokio/runtime/struct.Runtime.html",
+                "breadcrumb": "Blanket Implementations > impl<T> Borrow<T> for T",
+                "content": "#### fn borrow(&self) -> &T\n\nImmutably borrows from an owned value. Read more",
+                "contentTokens": 22,
+                "libraryId": "/websites/rs_tokio_tokio",
+                "rank": 24
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "hits",
+    "count": 5
+  }
+}

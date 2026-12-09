@@ -4,6 +4,9 @@ import { McpClient } from "./mcp.ts";
 import { createYou, parseYouResults, youFreshness, youQuery } from "./you.ts";
 import { REQUEST } from "../route/fakes.ts";
 
+// guessed (not recorded): the MCP exchange as the header comments of mcp.ts, you.ts and parallel.ts describe it (You answers a stateless
+// tools/call; Parallel replies to initialize with an Mcp-Session-Id header, takes the initialized notification, then tools/call); the
+// payload rides in `structuredContent`, the field mcp.ts reads
 function client(session: boolean, payload: unknown, capture: any[] = []): McpClient {
   const fetchImpl = (async (_u: string, init: RequestInit) => {
     const body = JSON.parse(init.body as string);
@@ -28,6 +31,14 @@ describe("you", () => {
     expect(youFreshness("2027-01-01", "2026-11-17")).toBe("2026-11-17to2026-11-17");
   });
 
+  test("only the query text is truncated to leave room for the complete site filter", () => {
+    expect(youQuery({ ...REQUEST, query: "x".repeat(395), site: "example.com" })).toBe(
+      `${"x".repeat(382)}… site:example.com`,
+    );
+  });
+
+  // guessed (not recorded): a You web result with `description`, `snippets` and `page_age`, as parseYouResults reads them (docs.you.com is named in
+  // you.ts); `{ results: {} }` and `{ nope: 1 }` are synthetic: an answer with no results and a body that is not a search answer
   test("parses results, preferring description over snippets", () => {
     const raw = parseYouResults(
       { results: { web: [{ url: "https://e.com", title: "t", description: "", snippets: ["s1"], page_age: "2026-01-01" }] } },
@@ -38,6 +49,8 @@ describe("you", () => {
     expect(parseYouResults({ nope: 1 }, 5)).toBeNull();
   });
 
+  // guessed (not recorded): `description` and `contents.highlights` as the header comment of you.ts gives them (call shape measured 2026-11-17);
+  // the empty and numeric highlights are synthetic
   test("the snippet is the description followed by the highlights, without repeating the description", () => {
     const raw = parseYouResults(
       {
@@ -58,6 +71,7 @@ describe("you", () => {
     expect(raw?.map((r) => r.snippet)).toEqual(["About WAL. Readers do not block writers.", "only passage"]);
   });
 
+  // synthetic: forty generated highlights, to test the 500 character cut
   test("a long highlight list is cut to 500 characters in the hit", async () => {
     const web = [{ url: "https://e.com/1", title: "One", description: "d", contents: { highlights: Array.from({ length: 40 }, (_, i) => `passage ${i} ${"x".repeat(60)}`) } }];
     const out = await createYou(client(false, { results: { web } })).search(REQUEST, signal);
@@ -67,6 +81,8 @@ describe("you", () => {
     expect(out.type === "hits" && out.hits[0]!.snippet.startsWith("d passage 0 ")).toBe(true);
   });
 
+  // guessed (not recorded): You results with `page_age` as you.ts reads them and an empty `web` list; the result with the address "bad" and the
+  // body `{ weird: true }` are synthetic: an unusable address and an answer that is not a search answer
   test("hits, empty and failed shape", async () => {
     const calls: any[] = [];
     const web = [{ url: "https://e.com/1", title: "One", description: "d", page_age: "2026-02-02T00:00:00" }, { url: "bad", title: "x" }];
@@ -97,6 +113,8 @@ describe("parallel", () => {
     );
   });
 
+  // guessed (not recorded): the reply shape `{results: [{url, title, publish_date, excerpts[]}]}` from the header comment of parallel.ts
+  // (https://docs.parallel.ai/search/search-quickstart is named there); `{}` is synthetic: a body that is not a search answer
   test("parses excerpts into one snippet", () => {
     expect(parseParallelResults({ results: [{ url: "https://e.com", title: "t", publish_date: "2013-02-01", excerpts: ["a", "b"] }] }, 5)).toEqual([
       { title: "t", url: "https://e.com", snippet: "a b", date: "2013-02-01" },
@@ -104,6 +122,7 @@ describe("parallel", () => {
     expect(parseParallelResults({}, 5)).toBeNull();
   });
 
+  // guessed (not recorded): the handshake and the result as parallel.ts describes them (see `client`)
   test("runs the session handshake and returns hits", async () => {
     const calls: any[] = [];
     const par = createParallel(() => undefined, client(true, { results: [{ url: "https://e.com/1", title: "T", publish_date: null, excerpts: ["x"] }] }, calls));
@@ -113,6 +132,7 @@ describe("parallel", () => {
     expect(calls[2].params.arguments.session_id).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  // guessed (not recorded): an empty `results` list in the reply shape of parallel.ts
   test("empty results", async () => {
     expect(await createParallel(() => undefined, client(true, { results: [] })).search(REQUEST, signal)).toEqual({ type: "empty" });
   });

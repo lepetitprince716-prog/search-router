@@ -6,7 +6,7 @@ import { json, stubFetch } from "./stub.ts";
 const signal = new AbortController().signal;
 const KEY = "test-key-not-real";
 
-// Response sample from https://api-docs.deepseek.com/guides/search/ (2026-11-17).
+// guessed (not recorded): the response sample in https://api-docs.deepseek.com/guides/search/ (2026-11-17); the service is paid per call, so no live answer is stored.
 const SAMPLE = {
   results: [
     {
@@ -32,6 +32,7 @@ describe("deepseek", () => {
   });
 
   test("a call without a key fails permanently and sends nothing", async () => {
+    // synthetic: an empty body that must never be read; no request may leave without a key.
     const stub = stubFetch(() => json({}));
     expect(await createDeepseek(() => undefined, stub.fetchImpl).search(REQUEST, signal)).toMatchObject({ type: "failed", transient: false });
     expect(stub.calls).toHaveLength(0);
@@ -59,6 +60,7 @@ describe("deepseek", () => {
   });
 
   test("falls back to the summary when the snippet is empty", () => {
+    // synthetic: a blank snippet beside a summary, and a body whose `results` is not a list.
     expect(parseDeepseekResults({ results: [{ title: "t", url: "https://e.com", snippet: "  ", summary: "long summary", date: null }] }, 3)).toEqual([
       { title: "t", url: "https://e.com", snippet: "long summary", date: null },
     ]);
@@ -74,12 +76,14 @@ describe("deepseek", () => {
   });
 
   test("402 (no balance) is a permanent failure, not quota", async () => {
+    // guessed (not recorded): the 402 listed in https://api-docs.deepseek.com/guides/search/ for an account without balance; its body is assumed, and an empty balance is not provoked on purpose.
     const body = { error: { message: "Insufficient Balance", type: "invalid_request_error", param: null, code: "invalid_request_error" } };
     const out = await createDeepseek(() => KEY, stubFetch(() => json(body, { status: 402 })).fetchImpl).search(REQUEST, signal);
     expect(out).toMatchObject({ type: "failed", transient: false, detail: expect.stringContaining("402") });
   });
 
   test("429 is throttled, 401 is permanent, 400 is rejected, 504 is transient", async () => {
+    // guessed (not recorded): the 429 (with Retry-After), 401 and 400 listed in https://api-docs.deepseek.com/guides/search/, and a 504 that falls to the generic HTTP rules; the body is a placeholder.
     const run = async (status: number, headers: Record<string, string> = {}) =>
       createDeepseek(() => KEY, stubFetch(() => json({ error: { message: "x" } }, { status, headers })).fetchImpl).search(REQUEST, signal);
     expect(await run(429, { "retry-after": "2" })).toMatchObject({ type: "throttled", retryAfterMs: 2000 });
@@ -89,10 +93,12 @@ describe("deepseek", () => {
   });
 
   test("no match is an empty array and means empty", async () => {
+    // guessed (not recorded): a no-match answer, HTTP 200 with an empty array, as https://api-docs.deepseek.com/guides/search/ describes it.
     expect(await createDeepseek(() => KEY, stubFetch(() => json({ results: [] })).fetchImpl).search(REQUEST, signal)).toEqual({ type: "empty" });
   });
 
   test("a body that is not the documented shape is a transient failure", async () => {
+    // synthetic: a body that is not the documented shape.
     expect(await createDeepseek(() => KEY, stubFetch(() => json({ weird: true })).fetchImpl).search(REQUEST, signal)).toMatchObject({ type: "failed", transient: true });
   });
 

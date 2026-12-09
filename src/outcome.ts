@@ -42,6 +42,9 @@ export type Outcome =
 /** Outcomes a backend or the MCP client can report instead of results. */
 export type Failure = Extract<Outcome, { type: "quota" | "throttled" | "rejected" | "failed" }>;
 
+/** Bound backend-supplied waits without shortening a normal monthly budget window. */
+export const MAX_COOLDOWN_MS = 31 * 86_400_000;
+
 /** A page read in full (SPEC "Backends": reading a page). */
 export interface Page {
   url: string;

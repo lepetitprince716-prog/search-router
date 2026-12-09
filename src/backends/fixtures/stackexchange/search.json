@@ -1,0 +1,245 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "stackexchange",
+  "case": "search",
+  "input": "TypeError: Cannot read properties of undefined",
+  "keys": [],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://api.stackexchange.com/2.3/search/excerpts?q=TypeError%3A+Cannot+read+properties+of+undefined&site=stackoverflow&sort=relevance&order=desc&pagesize=10",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "json": {
+            "items": [
+              {
+                "tags": [
+                  "javascript",
+                  "css",
+                  "angular",
+                  "angular-template",
+                  "angular-ng-class"
+                ],
+                "question_score": 1247,
+                "is_accepted": false,
+                "has_accepted_answer": true,
+                "answer_count": 26,
+                "is_answered": true,
+                "question_id": 35269179,
+                "item_type": "question",
+                "score": 1247,
+                "last_activity_date": 1743578381,
+                "creation_date": 1454932854,
+                "body": "What is wrong with my Angular code? I am getting the following error:\n\nCannot read property &#39;remove&#39; of undefined at BrowserDomAdapter.removeClass\n\n\n",
+                "excerpt": "I am getting the following error:\n\n<span class=\"highlight\">Cannot</span> <span class=\"highlight\">read</span> property &#39;remove&#39; <span class=\"highlight\">of</span> <span class=\"highlight\">undefined</span> at BrowserDomAdapter.removeClass\n\n&lt;ol&gt;\n  &lt;li *ngClass=&quot;{active: step===&#39;step1&#39;}&quot; (click)=&quot;step=&#39;step1&#39;&quot;&gt;Step1&lt;/li&gt;\n  &lt;li *ngClass &hellip; ",
+                "title": "Angular: conditional class with *ngClass"
+              },
+              {
+                "tags": [
+                  "javascript",
+                  "reactjs"
+                ],
+                "question_score": 454,
+                "is_accepted": false,
+                "has_accepted_answer": true,
+                "answer_count": 21,
+                "is_answered": true,
+                "question_id": 32317154,
+                "item_type": "question",
+                "score": 454,
+                "last_activity_date": 1737848747,
+                "creation_date": 1441044006,
+                "body": "I am getting the following error\n\n\n  Uncaught TypeError: Cannot read property &#39;setState&#39; of undefined\n\n\neven after binding delta in the constructor.\n\n\n",
+                "excerpt": "I am getting the following error\n\n\n  Uncaught TypeError: <span class=\"highlight\">Cannot</span> <span class=\"highlight\">read</span> property &#39;setState&#39; <span class=\"highlight\">of</span> <span class=\"highlight\">undefined</span>\n\n\neven after binding delta in the constructor. &hellip; ",
+                "title": "React - uncaught TypeError: Cannot read property &#39;setState&#39; of undefined"
+              },
+              {
+                "tags": [
+                  "reactjs",
+                  "material-ui"
+                ],
+                "question_score": 108,
+                "is_accepted": false,
+                "has_accepted_answer": false,
+                "answer_count": 27,
+                "is_answered": true,
+                "question_id": 69080597,
+                "item_type": "question",
+                "score": 108,
+                "last_activity_date": 1738339072,
+                "creation_date": 1630965410,
+                "body": "When I try to run this code it gives me this error:\n\n&#215; TypeError: Cannot read properties of undefined (reading &#39;map&#39;)\n\nWhy does it happen? How can I make it work?\n\n",
+                "excerpt": "When I try to run this code it gives me this error:\n\n&#215; TypeError: <span class=\"highlight\">Cannot</span> <span class=\"highlight\">read</span> <span class=\"highlight\">properties</span> <span class=\"highlight\">of</span> <span class=\"highlight\">undefined</span> (reading &#39;map&#39;)\n\nWhy does it happen? How can I make it work? &hellip; ",
+                "title": "&#215; TypeError: Cannot read properties of undefined (reading &#39;map&#39;)"
+              },
+              {
+                "tags": [
+                  "jquery",
+                  "console",
+                  "datatables"
+                ],
+                "question_score": 410,
+                "is_accepted": false,
+                "has_accepted_answer": false,
+                "answer_count": 22,
+                "is_answered": true,
+                "question_id": 25377637,
+                "item_type": "question",
+                "score": 410,
+                "last_activity_date": 1654801724,
+                "creation_date": 1408432684,
+                "body": "I have an issue with . I also went through this link which didn&#39;t yield any results. I have included all the prerequisites where I&#39;m parsing data directly into the DOM.\nScript\n\n",
+                "excerpt": "I have an issue with Datatables. I also went through this link which didn&#39;t yield any results. I have included all the prerequisites where I&#39;m parsing data directly into the DOM.\nScript\n$(document).re &hellip; ",
+                "title": "Datatables: Cannot read property &#39;mData&#39; of undefined"
+              },
+              {
+                "tags": [
+                  "javascript",
+                  "import",
+                  "ecmascript-6"
+                ],
+                "question_score": 1173,
+                "is_accepted": false,
+                "has_accepted_answer": true,
+                "answer_count": 12,
+                "is_answered": true,
+                "question_id": 36795819,
+                "item_type": "question",
+                "score": 1173,
+                "last_activity_date": 1693391082,
+                "creation_date": 1461333494,
+                "body": "It seems to be obvious, but I found myself a bit confused about when to use curly braces for importing a single module in ES6. For example, in the React-Native project I am working on, I have the following file and its content:\nFile initialState.js\n\nIn the TodoReducer.js, I have to import it without curly braces:\n\nIf I enclose the  in curly braces, I get the following error for the following line of code:\n\nCannot read property todo of undefined\n\nFile TodoReducer.js:\n\nSimilar errors also happen to my components with the curly braces. I was wondering when I should use curly braces for a single import, because obviously, when importing multiple component/modules, you have to enclose them in curly braces, which I know.\nThe Stack&#160;Overflow post at here does not answer my question, instead I am asking when I should or should not use curly braces for importing a single module, or I should never use curly braces for importing a single module in ES6 (this is apparently not the case, as I have seen single import with curly braces required).\n",
+                "excerpt": "/todoInitialState&#39;;\n\nIf I enclose the initialState in curly braces, I get the following error for the following line <span class=\"highlight\">of</span> code:\n\n<span class=\"highlight\">Cannot</span> <span class=\"highlight\">read</span> property todo <span class=\"highlight\">of</span> <span class=\"highlight\">undefined</span>\n\nFile TodoReducer.js:\nexport default &hellip; ",
+                "title": "When should I use curly braces for ES6 import?"
+              },
+              {
+                "tags": [
+                  "angular",
+                  "angularjs",
+                  "typescript",
+                  "karma-jasmine"
+                ],
+                "question_score": 58,
+                "is_accepted": false,
+                "has_accepted_answer": true,
+                "answer_count": 5,
+                "is_answered": true,
+                "question_id": 68959632,
+                "item_type": "question",
+                "score": 58,
+                "last_activity_date": 1714071032,
+                "creation_date": 1630100619,
+                "body": "I have this error in my terminal:\n\nTypeError: Cannot read properties of undefined (reading &#39;id&#39;)\n\nI&#39;m trying to test the call to an API, but the error appears.\nMy function:\n\nMy specification file:\n\n",
+                "excerpt": "I have this error in my terminal:\n\nTypeError: <span class=\"highlight\">Cannot</span> <span class=\"highlight\">read</span> <span class=\"highlight\">properties</span> <span class=\"highlight\">of</span> <span class=\"highlight\">undefined</span> (reading &#39;id&#39;)\n\nI&#39;m trying to test the call to an API, but the error appears. &hellip; ",
+                "title": "TypeError: Cannot read properties of undefined (reading &#39;id&#39;)"
+              },
+              {
+                "tags": [
+                  "javascript",
+                  "vue.js",
+                  "vuejs2",
+                  "vue-component",
+                  "copy-paste"
+                ],
+                "question_score": 80,
+                "is_accepted": false,
+                "has_accepted_answer": true,
+                "answer_count": 5,
+                "is_answered": true,
+                "question_id": 71873824,
+                "item_type": "question",
+                "score": 80,
+                "last_activity_date": 1721208831,
+                "creation_date": 1649949010,
+                "body": "I have a button\n\nWhen I clicked on COPY\n\nThis line seems to work perfectly locally on my MacBook Pro\n\nIt&#39;s not working when I build and deployed it to my dev server.\n\nTypeError: Cannot read properties of undefined (reading &#39;writeText&#39;)\n\n\n",
+                "excerpt": "TypeError: <span class=\"highlight\">Cannot</span> <span class=\"highlight\">read</span> <span class=\"highlight\">properties</span> <span class=\"highlight\">of</span> <span class=\"highlight\">undefined</span> (reading &#39;writeText&#39;) &hellip; ",
+                "title": "Copy text to clipboard: Cannot read properties of undefined reading &#39;writeText&#39;"
+              },
+              {
+                "tags": [
+                  "javascript",
+                  "jquery",
+                  "datatables"
+                ],
+                "question_score": 131,
+                "is_accepted": false,
+                "has_accepted_answer": false,
+                "answer_count": 16,
+                "is_answered": true,
+                "question_id": 28454203,
+                "item_type": "question",
+                "score": 131,
+                "last_activity_date": 1706568394,
+                "creation_date": 1423657132,
+                "body": "I created this fiddle to and it works well as per my requirements: Fiddle\n\nHowever, when I use the same in my application I get an error in the browser console saying Cannot read property &#39;aDataSort&#39; of undefined\n\nIn my application, the javascript reads something like as below: I have checked the controller output...it works well and is printed on the console too.\n\n\n",
+                "excerpt": "I created this fiddle to and it works well as per my requirements: Fiddle\n\nHowever, when I use the same in my application I get an error in the browser console saying <span class=\"highlight\">Cannot</span> <span class=\"highlight\">read</span> property &#39;aDataSort&#39; <span class=\"highlight\">of</span> &hellip; <span class=\"highlight\">undefined</span>\n\nIn my application, the javascript reads something like as below: I have checked the controller output...it works well and is printed on the console too. &hellip; ",
+                "title": "JQuery Datatables : Cannot read property &#39;aDataSort&#39; of undefined"
+              },
+              {
+                "tags": [
+                  "javascript",
+                  "android",
+                  "reactjs",
+                  "react-native",
+                  "typeerror"
+                ],
+                "question_score": 9,
+                "is_accepted": false,
+                "has_accepted_answer": false,
+                "answer_count": 9,
+                "is_answered": true,
+                "question_id": 72479193,
+                "item_type": "question",
+                "score": 9,
+                "last_activity_date": 1715149134,
+                "creation_date": 1654186122,
+                "body": "I installed  in my react-native project, now I am getting &quot;error Cannot read properties of undefined (reading &#39;configurations&#39;).\nTypeError: Cannot read properties of undefined (reading &#39;configurations&#39;)&quot; on running .\n",
+                "excerpt": "I installed @react-native-community/cli-platform-android in my react-native project, now I am getting &quot;error <span class=\"highlight\">Cannot</span> <span class=\"highlight\">read</span> <span class=\"highlight\">properties</span> <span class=\"highlight\">of</span> <span class=\"highlight\">undefined</span> (reading &#39;configurations&#39;). &hellip; TypeError: <span class=\"highlight\">Cannot</span> <span class=\"highlight\">read</span> <span class=\"highlight\">properties</span> <span class=\"highlight\">of</span> <span class=\"highlight\">undefined</span> (reading &#39;configurations&#39;)&quot; on running npm run android. &hellip; ",
+                "title": "ERROR Cannot read properties of undefined (reading &#39;configurations&#39;). TypeError: Cannot read properties of undefined (reading &#39;configurations&#39;)"
+              },
+              {
+                "tags": [
+                  "jquery",
+                  "json",
+                  "codeigniter",
+                  "datatables",
+                  "html-table"
+                ],
+                "question_score": 105,
+                "is_accepted": false,
+                "has_accepted_answer": true,
+                "answer_count": 12,
+                "is_answered": true,
+                "question_id": 34287402,
+                "item_type": "question",
+                "score": 105,
+                "last_activity_date": 1648665981,
+                "creation_date": 1450177024,
+                "body": "I understand this a popular issue, and I have read all the similar questions here on Stack Overflow and other sites (including the datatables website).\n\nTo clarify, I am using\n\n\nPHP Codeigniter\nMaterliazecss\n\n\nI have also made sure that I received the JSON array correctly:\n\n\n\nMy HTML table looks like this:\n\n\n\nAnd here is my  function:\n\n\n\nThe error I am getting is\n\n\n  Uncaught TypeError: Cannot read property &#39;length&#39; of undefined\n\n",
+                "excerpt": "I understand this a popular issue, and I have <span class=\"highlight\">read</span> all the similar questions here on Stack Overflow and other sites (including the datatables website). &hellip; <span class=\"highlight\">read</span> property &#39;length&#39; <span class=\"highlight\">of</span> <span class=\"highlight\">undefined</span> &hellip; ",
+                "title": "DataTables: Cannot read property &#39;length&#39; of undefined"
+              }
+            ],
+            "has_more": true,
+            "quota_max": 300,
+            "quota_remaining": 299
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "hits",
+    "count": 5
+  }
+}

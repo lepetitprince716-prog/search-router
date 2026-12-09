@@ -1,13 +1,24 @@
 import { describe, expect, test } from "bun:test";
 import { REQUEST } from "../route/fakes.ts";
+import { type Fixture, loadFixture, replay, responseOf } from "./fixtures/fixture.ts";
+import { request } from "./fixtures/subjects.ts";
 import { createGithub, createGithubIssues, githubFailure, githubIssueText, githubRepoText, githubUrl, parseGithubResults } from "./github.ts";
 import { json, stubFetch } from "./stub.ts";
 
 const signal = new AbortController().signal;
 const NOW = 1_700_000_000_000;
 const TOKEN = "test-key-000";
+const REPO_SEARCH = loadFixture(import.meta.dir, "github", "search");
+const REPO_NONE = loadFixture(import.meta.dir, "github", "no-results");
+const UNKNOWN_USER = loadFixture(import.meta.dir, "github", "unknown-user");
+const ISSUE_SEARCH = loadFixture(import.meta.dir, "github-issues", "search");
+const bodyOf = (fixture: Fixture): unknown => (fixture.exchanges[0]!.response.body as { json: unknown }).json;
+const REAL_REPOS = bodyOf(REPO_SEARCH);
+const REAL_ISSUES = bodyOf(ISSUE_SEARCH);
 
-const REPOS = {
+// synthetic: repositories with the fields the service leaves null or out (stars, language, description, push date, link),
+// which none of the ten recorded repositories does
+const HANDWRITTEN_REPOS = {
   total_count: 3,
   incomplete_results: false,
   items: [
@@ -17,7 +28,9 @@ const REPOS = {
   ],
 };
 
-const ISSUES = {
+// synthetic: a pull request among the issues, a closed issue with four comments and a long body with line breaks, and one with
+// no repository link and no body; the recorded issues are all open, hold no pull request and each has a body and a repository link
+const HANDWRITTEN_ISSUES = {
   total_count: 3,
   items: [
     {
@@ -72,6 +85,31 @@ describe("githubRepoText", () => {
 
   test("Chinese intent words that stand alone are dropped", () => {
     expect(githubRepoText("开源 中文分词 库")).toBe("中文分词");
+    expect(githubRepoText("开源中文分词库")).toBe("中文分词库");
+    expect(githubRepoText("python 开源 异步爬虫 框架")).toBe("python 异步爬虫");
+    expect(githubRepoText("在 GitHub 找一个 vue 仿网易云音乐")).toBe("vue 仿网易云音乐");
+    expect(githubRepoText('"中文分词" github')).toBe('"中文分词"');
+  });
+
+  test("strips exclusion and comparison clauses and keeps named projects in English and Chinese", () => {
+    expect(githubRepoText("Where is the upstream GitHub repository for DuckDB itself, not the Python client?")).toBe("DuckDB");
+    expect(githubRepoText("Please point me to pandoc's upstream GitHub repository, not a collection of filters.")).toBe("pandoc");
+    expect(githubRepoText("Please give me the upstream GitHub repository of rclone, rather than a graphical frontend.")).toBe("rclone");
+    expect(githubRepoText("Find the original GitHub repository of llama.cpp, not a language binding or model download.")).toBe("llama.cpp");
+    expect(githubRepoText("Which GitHub repo is upstream for fzf itself rather than fzf.vim?")).toBe("fzf");
+    expect(githubRepoText("For a comparison with ccache, which GitHub repository is the upstream for sccache?")).toBe("sccache");
+    expect(githubRepoText("Between Homebrew and MacPorts, I need the GitHub upstream for the Homebrew package manager itself, not the formula collection.")).toBe("Homebrew manager");
+    expect(githubRepoText("请找 OpenColorIO 的 GitHub 上游仓库，不要软件集成插件。")).toBe("OpenColorIO");
+    expect(githubRepoText("请找OpenColorIO的GitHub上游仓库")).toBe("OpenColorIO");
+    expect(githubRepoText("不是 OpenEXR，想找 OpenImageIO 的 GitHub 仓库")).toBe("OpenImageIO");
+    expect(githubRepoText("OpenEXR 在 GitHub 上的官方源码仓库是哪个？要格式实现本身。")).toBe("OpenEXR");
+    expect(githubRepoText("我在比较 Arrow 和 Polars，想找的是 Polars 自身的 GitHub 主仓库。")).toBe("Polars");
+    expect(githubRepoText("我在对照 VS Code，想找 Zed 编辑器的 GitHub 官方仓库。")).toBe("Zed");
+    expect(githubRepoText("在 GitHub 哪个仓库维护 bat 命令？不是 Windows 的批处理脚本。")).toBe("bat");
+    expect(githubRepoText("想找 Astral 开发的 uv 工具，在 GitHub 的官方仓库。")).toBe("Astral uv");
+    expect(githubRepoText("duckdb github repo")).toBe("duckdb");
+    expect(githubRepoText("sharkdp/bat")).toBe("sharkdp/bat");
+    expect(githubRepoText("not found repo")).not.toBe("");
   });
 });
 
@@ -132,11 +170,34 @@ describe("githubUrl", () => {
     expect(new URL(raw).searchParams.get("q")).toBe("a&b=c #d is:issue");
     expect([...new URL(raw).searchParams.keys()]).toEqual(["q", "per_page"]);
   });
+
+  test("builds the requests the service answered when they were recorded", () => {
+    expect(githubUrl("repositories", request(REPO_SEARCH.input))).toBe(REPO_SEARCH.exchanges[0]!.request.url);
+    expect(githubUrl("repositories", request(REPO_NONE.input))).toBe(REPO_NONE.exchanges[0]!.request.url);
+    expect(githubUrl("repositories", request(UNKNOWN_USER.input))).toBe(UNKNOWN_USER.exchanges[0]!.request.url);
+    expect(githubUrl("issues", request(ISSUE_SEARCH.input))).toBe(ISSUE_SEARCH.exchanges[0]!.request.url);
+  });
 });
 
 describe("parseGithubResults", () => {
-  test("repositories: title, link, stars, language, last push", () => {
-    const raw = parseGithubResults("repositories", REPOS, 8)!;
+  test("recorded repositories: title, link, stars, language, last push", () => {
+    const raw = parseGithubResults("repositories", REAL_REPOS, 8)!;
+    const titles = ["monoio-rs/monoio", "smol-rs/smol", "rustls/tokio-rustls", "sparckles/Robyn", "NVIDIA/cuda-rust", "actix/actix-net", "compio-rs/compio", "PyO3/pyo3-async-runtimes", "apache/asyncband", "FutureSDR/FutureSDR"];
+    expect(raw.map((r) => r.title)).toEqual(titles);
+    expect(raw.map((r) => r.url)).toEqual(titles.map((title) => `https://github.com/${title}`));
+    expect(raw[0]).toEqual({
+      title: "monoio-rs/monoio",
+      url: "https://github.com/monoio-rs/monoio",
+      snippet: "5146 stars, Rust, last push 2026-10-16. Rust async runtime based on io-uring.",
+      date: "2026-10-16T08:48:43Z",
+    });
+    // a Python framework among the Rust runtimes keeps its own language
+    expect(raw[3]).toMatchObject({ snippet: "7427 stars, Python, last push 2026-11-23. Robyn is a Super Fast Async Python Web Framework with a Rust runtime.", date: "2026-11-23T18:36:07Z" });
+    expect(raw[9]).toMatchObject({ snippet: "493 stars, Rust, last push 2026-10-20. An Async SDR Runtime for Heterogeneous Architectures" });
+  });
+
+  test("repositories with no stars, language, description or push date keep what they have", () => {
+    const raw = parseGithubResults("repositories", HANDWRITTEN_REPOS, 8)!;
     expect(raw[0]).toEqual({
       title: "acme/tomlkit",
       url: "https://github.com/acme/tomlkit",
@@ -146,8 +207,26 @@ describe("parseGithubResults", () => {
     expect(raw[1]).toMatchObject({ snippet: "last push 2026-01-02.", date: "2026-01-02T00:00:00Z" });
   });
 
-  test("issues: repository in the title, state and comments, a short body, no pull requests", () => {
-    const raw = parseGithubResults("issues", ISSUES, 8)!;
+  test("recorded issues: repository in the title, state and comments, a short body", () => {
+    const raw = parseGithubResults("issues", REAL_ISSUES, 8)!;
+    expect(raw).toHaveLength(10);
+    expect(raw[0]).toMatchObject({
+      title: "exercism/website: TypeError: Cannot read properties of undefined (reading 'nodeName')",
+      url: "https://github.com/exercism/website/issues/13476",
+      date: "2026-12-07T18:20:59Z",
+    });
+    expect(raw.map((r) => String(r.title).split(": ")[0])).toEqual(["exercism/website", "z-erp/zerp-reports", "z-erp/zerp-reports", "kromby/Hress.Org", "exercism/website", "exercism/website", "elastic/Elastiflix", "jaetill/game-night-pwa", "z-erp/zerp-reports", "yujii0/sentry-test"]);
+    // the body is cut to 300 characters after the state and the comment count, with its line breaks folded
+    expect(raw[0]!.snippet as string).toStartWith("open, 0 comments. ## Error ``` Cannot read properties of undefined (reading 'nodeName') ``` ## Stack trace ```");
+    expect((raw[0]!.snippet as string).length).toBe("open, 0 comments. ".length + 300);
+    expect(raw[0]!.snippet as string).toEndWith("…");
+    // the one issue with a single comment
+    expect(raw[7]).toMatchObject({ title: "jaetill/game-night-pwa: TypeError: Cannot read properties of undefined (reading 'split')", date: "2026-12-02T23:42:59Z" });
+    expect(raw[7]!.snippet as string).toStartWith("open, 1 comment. ");
+  });
+
+  test("issues: a pull request is not an issue, and a closed one with a long body, or none, is read", () => {
+    const raw = parseGithubResults("issues", HANDWRITTEN_ISSUES, 8)!;
     expect(raw).toHaveLength(2);
     expect(raw[0]).toMatchObject({ title: "acme/widgets: Crash: cannot read properties of undefined", url: "https://github.com/acme/widgets/issues/17", date: "2026-09-01T12:00:00Z" });
     expect(raw[0]!.snippet as string).toStartWith("closed, 4 comments. Steps: 1. open the page");
@@ -155,14 +234,39 @@ describe("parseGithubResults", () => {
     expect(raw[1]).toMatchObject({ title: "Minimal", snippet: "open, 1 comment." });
   });
 
+  // synthetic: elements that are no objects, and bodies that are no search answer
   test("elements that are not objects are dropped, the shape check is strict", () => {
-    expect(parseGithubResults("repositories", { items: [null, 5, "x", [], REPOS.items[0]] }, 8)).toHaveLength(1);
-    expect(parseGithubResults("issues", { items: [null, ISSUES.items[2]] }, 8)).toHaveLength(1);
+    expect(parseGithubResults("repositories", { items: [null, 5, "x", [], HANDWRITTEN_REPOS.items[0]] }, 8)).toHaveLength(1);
+    expect(parseGithubResults("issues", { items: [null, HANDWRITTEN_ISSUES.items[2]] }, 8)).toHaveLength(1);
     for (const body of [null, {}, { items: "x" }, [], "x"]) expect(parseGithubResults("repositories", body, 8)).toBeNull();
+  });
+
+  // synthetic: a fork ranked ahead of its upstream; none of the ten recorded repositories is a fork
+  test("repositories demote forks behind non-forks and label them unless demotion is disabled", () => {
+    const withFork = {
+      items: [
+        { full_name: "mirror/sccache", html_url: "https://github.com/mirror/sccache", description: "Fork", stargazers_count: 900, language: "Rust", fork: true, pushed_at: "2026-10-01T00:00:00Z" },
+        { full_name: "mozilla/sccache", html_url: "https://github.com/mozilla/sccache", description: "Upstream", stargazers_count: 13000, language: "Rust", fork: false, pushed_at: "2026-10-02T00:00:00Z" },
+      ],
+    };
+    const demoted = parseGithubResults("repositories", withFork, 5)!;
+    expect(demoted.map((h) => h.title)).toEqual(["mozilla/sccache", "mirror/sccache"]);
+    expect(demoted[1]!.snippet).toBe("900 stars, Rust, fork, last push 2026-10-01. Fork");
+    const keptOrder = parseGithubResults("repositories", withFork, 5, { demoteForks: false })!;
+    expect(keptOrder.map((h) => h.title)).toEqual(["mirror/sccache", "mozilla/sccache"]);
   });
 });
 
+// guessed (not recorded): the 403 and 429 answers below follow https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
+// and /troubleshooting-the-rest-api; no limit was hit while recording. The header names are the ones the recorded answers carry.
 describe("githubFailure", () => {
+  test("the reset header of a recorded answer is a unix time in seconds", () => {
+    const { headers } = REPO_SEARCH.exchanges[0]!.response;
+    expect(Object.keys(headers)).toEqual(expect.arrayContaining(["x-ratelimit-remaining", "x-ratelimit-reset"]));
+    const reset = Number(headers["x-ratelimit-reset"]);
+    expect(githubFailure(reply(403, "{}", { ...headers, "x-ratelimit-remaining": "0" }), (reset - 30) * 1000)).toMatchObject({ type: "throttled", retryAfterMs: 30_000 });
+  });
+
   test("a primary limit waits until x-ratelimit-reset, for a 403 and for a 429", () => {
     const headers = { "x-ratelimit-remaining": "0", "x-ratelimit-reset": String(NOW / 1000 + 42) };
     expect(githubFailure(reply(403, '{"message":"API rate limit exceeded for 203.0.113.9."}', headers), NOW)).toMatchObject({ type: "throttled", retryAfterMs: 42_000 });
@@ -180,6 +284,7 @@ describe("githubFailure", () => {
     expect(githubFailure(reply(429, text), NOW)).toMatchObject({ type: "throttled", retryAfterMs: 60_000 });
   });
 
+  // synthetic: replies that are no rate limit, and a 422 or 503 whose text or headers look like one
   test("other 403 and 429 replies, and every other status, are left to the generic rules", () => {
     expect(githubFailure(reply(403, '{"message":"Forbidden"}', { "x-ratelimit-remaining": "9" }), NOW)).toBeNull();
     expect(githubFailure(reply(429, "x"), NOW)).toBeNull();
@@ -202,17 +307,26 @@ describe("createGithub", () => {
     }
   });
 
-  test("sends the API version and no authorization without a token", async () => {
-    const stub = stubFetch(() => json(REPOS));
-    const out = await createGithub(() => undefined, stub.fetchImpl).search({ ...REQUEST, query: "rust toml parser" }, signal);
-    expect(out).toMatchObject({ type: "hits", hits: [{ backend: "github", title: "acme/tomlkit", date: "2026-10-03" }, { backend: "github" }] });
-    expect(stub.calls[0]!.headers).toMatchObject({ accept: "application/vnd.github+json", "x-github-api-version": "2026-03-10", "user-agent": "search-router/0.1.0" });
-    expect(stub.calls[0]!.headers.authorization).toBeUndefined();
+  test("a recorded answer becomes hits; the API version is sent and no authorization without a token", async () => {
+    const replayed = replay(REPO_SEARCH);
+    const out = await createGithub(() => undefined, replayed.fetchImpl).search(request(REPO_SEARCH.input), signal);
+    if (out.type !== "hits") throw new Error(`expected hits, got ${out.type}`);
+    expect(out.hits.map((h) => [h.title, h.url, h.date, h.backend])).toEqual([
+      ["monoio-rs/monoio", "https://github.com/monoio-rs/monoio", "2026-10-16", "github"],
+      ["smol-rs/smol", "https://github.com/smol-rs/smol", "2026-10-26", "github"],
+      ["rustls/tokio-rustls", "https://github.com/rustls/tokio-rustls", "2026-12-07", "github"],
+      ["sparckles/Robyn", "https://github.com/sparckles/Robyn", "2026-11-23", "github"],
+      ["NVIDIA/cuda-rust", "https://github.com/NVIDIA/cuda-rust", "2026-12-08", "github"],
+    ]);
+    expect(out.hits[0]!.snippet).toBe("5146 stars, Rust, last push 2026-10-16. Rust async runtime based on io-uring.");
+    expect(replayed.calls.map((c) => c.url)).toEqual([REPO_SEARCH.exchanges[0]!.request.url]);
+    expect(replayed.calls[0]!.headers).toMatchObject({ accept: "application/vnd.github+json", "x-github-api-version": "2026-03-10", "user-agent": "search-router/0.1.0" });
+    expect(replayed.calls[0]!.headers.authorization).toBeUndefined();
   });
 
   test("a token is sent as a bearer and is read at every call", async () => {
     let token: string | undefined;
-    const stub = stubFetch(() => json(REPOS));
+    const stub = stubFetch(() => responseOf(REPO_SEARCH.exchanges[0]!));
     const backend = createGithub(() => token, stub.fetchImpl);
     await backend.search(REQUEST, signal);
     token = TOKEN;
@@ -223,20 +337,34 @@ describe("createGithub", () => {
     expect(stub.calls.every((c) => !c.url.includes(TOKEN))).toBe(true);
   });
 
-  test("empty results, and `site` outside github.com, are empty", async () => {
-    const stub = stubFetch(() => json({ total_count: 0, items: [] }));
-    expect(await createGithub(() => undefined, stub.fetchImpl).search(REQUEST, signal)).toEqual({ type: "empty" });
-    const full = stubFetch(() => json(REPOS));
-    expect(await createGithub(() => undefined, full.fetchImpl).search({ ...REQUEST, site: "gitlab.com" }, signal)).toEqual({ type: "empty" });
-    expect(await createGithub(() => undefined, full.fetchImpl).search({ ...REQUEST, site: "github.com" }, signal)).toMatchObject({ type: "hits" });
+  test("the recorded empty answer is empty", async () => {
+    const replayed = replay(REPO_NONE);
+    expect(await createGithub(() => undefined, replayed.fetchImpl).search(request(REPO_NONE.input), signal)).toEqual({ type: "empty" });
+    expect(replayed.calls.map((c) => c.url)).toEqual([REPO_NONE.exchanges[0]!.request.url]);
   });
 
+  test("an answer asked for a `site` outside github.com is empty; github.com keeps its hits", async () => {
+    const other = replay(REPO_SEARCH);
+    expect(await createGithub(() => undefined, other.fetchImpl).search({ ...request(REPO_SEARCH.input), site: "gitlab.com" }, signal)).toEqual({ type: "empty" });
+    const same = replay(REPO_SEARCH);
+    expect(await createGithub(() => undefined, same.fetchImpl).search({ ...request(REPO_SEARCH.input), site: "github.com" }, signal)).toMatchObject({ type: "hits" });
+  });
+
+  // synthetic: a query of punctuation only, which the adapter refuses before any request
   test("a query with no search words is rejected without a request", async () => {
-    const stub = stubFetch(() => json(REPOS));
+    const stub = stubFetch(() => responseOf(REPO_SEARCH.exchanges[0]!));
     expect(await createGithub(() => undefined, stub.fetchImpl).search({ ...REQUEST, query: "?!" }, signal)).toMatchObject({ type: "rejected" });
     expect(stub.calls).toHaveLength(0);
   });
 
+  test("a recorded validation failure (422) is rejected", async () => {
+    const replayed = replay(UNKNOWN_USER);
+    const out = await createGithub(() => undefined, replayed.fetchImpl).search(request(UNKNOWN_USER.input), signal);
+    expect(out).toMatchObject({ type: "rejected" });
+    expect(out.type === "rejected" ? out.detail : "").toStartWith('HTTP 422: {"message":"Validation Failed","errors":[{"message":"The listed users and repositories cannot be searched');
+  });
+
+  // guessed (not recorded): the limit and status answers below follow the GitHub rate limit and troubleshooting pages named above
   test("every documented error becomes its outcome", async () => {
     const run = (response: () => Response) => createGithub(() => undefined, stubFetch(response).fetchImpl).search(REQUEST, signal);
     const reset = String(Math.floor(Date.now() / 1000) + 30);
@@ -245,12 +373,12 @@ describe("createGithub", () => {
     expect(primary.type === "throttled" && primary.retryAfterMs! > 25_000 && primary.retryAfterMs! <= 30_000).toBe(true);
     expect(await run(() => new Response('{"message":"secondary rate limit"}', { status: 429, headers: { "retry-after": "90" } }))).toMatchObject({ type: "throttled", retryAfterMs: 90_000 });
     expect(await run(() => new Response('{"message":"secondary rate limit"}', { status: 403 }))).toMatchObject({ type: "throttled", retryAfterMs: 60_000 });
-    expect(await run(() => new Response('{"message":"Validation Failed"}', { status: 422 }))).toMatchObject({ type: "rejected" });
     expect(await run(() => new Response("{}", { status: 429 }))).toMatchObject({ type: "throttled" });
     expect(await run(() => new Response("{}", { status: 401 }))).toMatchObject({ type: "failed", transient: false });
     expect(await run(() => new Response("{}", { status: 503 }))).toMatchObject({ type: "failed", transient: true });
   });
 
+  // synthetic: answers that are not a search answer: a page, a message object, an array of junk
   test("malformed bodies are transient failures", async () => {
     const run = (response: () => Response) => createGithub(() => undefined, stubFetch(response).fetchImpl).search(REQUEST, signal);
     expect(await run(() => new Response("<html>"))).toMatchObject({ type: "failed", transient: true });
@@ -267,28 +395,46 @@ describe("createGithubIssues", () => {
     expect(backend.enabled()).toBe(true);
   });
 
-  test("searches issues with the same headers, keyless", async () => {
-    const stub = stubFetch(() => json(ISSUES));
-    const out = await createGithubIssues(() => undefined, stub.fetchImpl).search({ ...REQUEST, query: "TypeError: Cannot read properties of undefined" }, signal);
-    expect(out).toMatchObject({ type: "hits", hits: [{ backend: "github-issues", date: "2026-09-01" }, { title: "Minimal" }] });
-    const url = new URL(stub.calls[0]!.url);
+  test("searches issues with the same headers; GitHub answers the keyless search", async () => {
+    // recorded without a token: answered 200, with the lexical search
+    expect(ISSUE_SEARCH.keys).toEqual([]);
+    expect(ISSUE_SEARCH.exchanges[0]!.response.status).toBe(200);
+    expect((REAL_ISSUES as { search_type: string }).search_type).toBe("lexical");
+    const replayed = replay(ISSUE_SEARCH);
+    const out = await createGithubIssues(() => undefined, replayed.fetchImpl).search(request(ISSUE_SEARCH.input), signal);
+    if (out.type !== "hits") throw new Error(`expected hits, got ${out.type}`);
+    expect(out.hits.map((h) => [h.title, h.url, h.date, h.backend])).toEqual([
+      ["exercism/website: TypeError: Cannot read properties of undefined (reading 'nodeName')", "https://github.com/exercism/website/issues/13476", "2026-12-07", "github-issues"],
+      ["z-erp/zerp-reports: TypeError: Cannot read properties of undefined (reading 'icon')", "https://github.com/z-erp/zerp-reports/issues/446", "2026-12-05", "github-issues"],
+      ["z-erp/zerp-reports: TypeError: Cannot read properties of undefined (reading 'replace')", "https://github.com/z-erp/zerp-reports/issues/445", "2026-12-05", "github-issues"],
+      ["kromby/Hress.Org: TypeError: Cannot read properties of undefined (reading 'posterPhoto')", "https://github.com/kromby/Hress.Org/issues/794", "2026-12-04", "github-issues"],
+      ["exercism/website: TypeError: Cannot read properties of undefined (reading 'focus')", "https://github.com/exercism/website/issues/13378", "2026-12-06", "github-issues"],
+    ]);
+    expect(out.hits[0]!.snippet).toStartWith("open, 0 comments. ## Error ``` Cannot read properties of undefined (reading 'nodeName') ```");
+    expect(replayed.calls.map((c) => c.url)).toEqual([ISSUE_SEARCH.exchanges[0]!.request.url]);
+    const url = new URL(replayed.calls[0]!.url);
     expect(url.pathname).toBe("/search/issues");
     expect(url.searchParams.get("q")).toBe("TypeError Cannot read properties undefined is:issue");
-    expect(stub.calls[0]!.headers).toMatchObject({ accept: "application/vnd.github+json", "x-github-api-version": "2026-03-10" });
-    expect(stub.calls[0]!.headers.authorization).toBeUndefined();
+    expect(replayed.calls[0]!.headers).toMatchObject({ accept: "application/vnd.github+json", "x-github-api-version": "2026-03-10" });
+    expect(replayed.calls[0]!.headers.authorization).toBeUndefined();
   });
 
   test("a token is sent as a bearer", async () => {
-    const stub = stubFetch(() => json(ISSUES));
+    const stub = stubFetch(() => responseOf(ISSUE_SEARCH.exchanges[0]!));
     await createGithubIssues(() => TOKEN, stub.fetchImpl).search(REQUEST, signal);
     expect(stub.calls[0]!.headers.authorization).toBe(`Bearer ${TOKEN}`);
   });
 
-  test("an issue search that GitHub refuses without a token is a failure that is not transient", async () => {
+  // guessed (not recorded): a 401 "Requires authentication" for an issue search without a token, as was believed before the search
+  // was recorded. The recorded keyless issue search is answered 200 (see above and the github-issues search sample), so this test
+  // only shows that a 401 from the service is a failure that is not transient.
+  test("a 401 answer to an issue search is a failure that is not transient", async () => {
     const out = await createGithubIssues(() => undefined, stubFetch(() => new Response('{"message":"Requires authentication"}', { status: 401 })).fetchImpl).search(REQUEST, signal);
     expect(out).toMatchObject({ type: "failed", transient: false });
   });
 
+  // guessed (not recorded): the limit and validation answers follow the GitHub rate limit and troubleshooting pages named above;
+  // the `{ items: [] }` and `[]` bodies are synthetic
   test("rate limits and validation errors map as for repositories", async () => {
     const run = (response: () => Response) => createGithubIssues(() => undefined, stubFetch(response).fetchImpl).search(REQUEST, signal);
     expect(await run(() => new Response("{}", { status: 403, headers: { "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1" } }))).toMatchObject({ type: "throttled", retryAfterMs: null });

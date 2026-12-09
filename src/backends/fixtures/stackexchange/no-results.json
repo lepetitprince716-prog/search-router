@@ -1,0 +1,36 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "stackexchange",
+  "case": "no-results",
+  "input": "qzvxkjwq zpmbrtlx",
+  "keys": [],
+  "exchanges": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "https://api.stackexchange.com/2.3/search/excerpts?q=qzvxkjwq+zpmbrtlx&site=stackoverflow&sort=relevance&order=desc&pagesize=10",
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "json": {
+            "items": [],
+            "has_more": false,
+            "quota_max": 300,
+            "quota_remaining": 297
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "empty"
+  }
+}

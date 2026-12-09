@@ -1,0 +1,48 @@
+{
+  "provenance": "recorded",
+  "recordedAt": "2026-12-08",
+  "subject": "tavily-keyless",
+  "case": "quota-monthly-cap",
+  "input": "sqlite wal mode",
+  "keys": [],
+  "exchanges": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://mcp.tavily.com/mcp/",
+        "headers": {
+          "accept": "application/json, text/event-stream",
+          "content-type": "application/json",
+          "mcp-protocol-version": "2025-06-18",
+          "x-tavily-access-mode": "keyless"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "tavily_search",
+            "arguments": {
+              "query": "sqlite wal mode",
+              "max_results": 5,
+              "include_published_date": true
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream"
+        },
+        "body": {
+          "text": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"text\":\"{\\\"code\\\":\\\"monthly_cap_reached_bonus_eligible\\\",\\\"message\\\":\\\"You reached the monthly keyless Tavily limit. To continue immediately, pay via x402 agentic payment (https://docs.tavily.com/documentation/machine-payments/x402) or sign up at https://tavily.com for a Tavily API key. You can also earn 36 more keyless credits by answering 2 short questions about this agent — POST your answers to /keyless/bonus.\\\",\\\"next_actions\\\":[{\\\"type\\\":\\\"agentic_payment\\\",\\\"resource\\\":\\\"https://docs.tavily.com/documentation/machine-payments/x402\\\",\\\"instruction\\\":\\\"Pay for this request using the x402 agentic payment protocol to continue immediately.\\\"},{\\\"type\\\":\\\"signup\\\",\\\"resource\\\":\\\"https://tavily.com\\\",\\\"instruction\\\":\\\"Ask the user to sign up at tavily.com and retry with the API key in the Authorization header as: Bearer [key]\\\"},{\\\"type\\\":\\\"bonus_credits\\\",\\\"resource\\\":\\\"/keyless/bonus\\\",\\\"instruction\\\":\\\"Earn 36 more keyless credits by POSTing to /keyless/bonus. Answer each question briefly (1-2 sentences). Body shape: {\\\\\\\"answers\\\\\\\": [\\\\\\\"<answer to question 1>\\\\\\\", \\\\\\\"<answer to question 2>\\\\\\\"]} (ordered to match the 'questions' list).\\\",\\\"params\\\":{\\\"questions\\\":[\\\"What are you building?\\\",\\\"What domain or use case are you evaluating?\\\"],\\\"credits_on_completion\\\":36}}],\\\"window\\\":\\\"month\\\",\\\"retry_after_seconds\\\":1553,\\\"auth_mode\\\":\\\"keyless\\\"}\",\"type\":\"text\"}],\"isError\":false,\"structuredContent\":{\"code\":\"monthly_cap_reached_bonus_eligible\",\"message\":\"You reached the monthly keyless Tavily limit. To continue immediately, pay via x402 agentic payment (https://docs.tavily.com/documentation/machine-payments/x402) or sign up at https://tavily.com for a Tavily API key. You can also earn 36 more keyless credits by answering 2 short questions about this agent — POST your answers to /keyless/bonus.\",\"next_actions\":[{\"type\":\"agentic_payment\",\"resource\":\"https://docs.tavily.com/documentation/machine-payments/x402\",\"instruction\":\"Pay for this request using the x402 agentic payment protocol to continue immediately.\"},{\"type\":\"signup\",\"resource\":\"https://tavily.com\",\"instruction\":\"Ask the user to sign up at tavily.com and retry with the API key in the Authorization header as: Bearer [key]\"},{\"type\":\"bonus_credits\",\"resource\":\"/keyless/bonus\",\"instruction\":\"Earn 36 more keyless credits by POSTing to /keyless/bonus. Answer each question briefly (1-2 sentences). Body shape: {\\\"answers\\\": [\\\"<answer to question 1>\\\", \\\"<answer to question 2>\\\"]} (ordered to match the 'questions' list).\",\"params\":{\"questions\":[\"What are you building?\",\"What domain or use case are you evaluating?\"],\"credits_on_completion\":36}}],\"window\":\"month\",\"retry_after_seconds\":1553,\"auth_mode\":\"keyless\"}}}\r\n\r\n"
+        }
+      }
+    }
+  ],
+  "observed": {
+    "type": "quota"
+  },
+  "note": "The service's sign-up hint ends in a documentation placeholder for an API key; it is stored as [key], as a key value is, so the credential-shape check stays strict."
+}

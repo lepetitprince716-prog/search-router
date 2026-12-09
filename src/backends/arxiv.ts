@@ -23,9 +23,8 @@ export function arxivSearchQuery(query: string, after: string | null): string {
   const words = rest.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 0);
   const terms = words.filter((w) => !FILLER.has(w));
   for (const term of (terms.length > 0 ? terms : words).slice(0, MAX_TERMS)) clauses.push(`all:${term}`);
-  let text = clauses.join(" AND ");
-  if (after !== null) text += ` AND submittedDate:[${after.replaceAll("-", "")}0000 TO 209912312359]`;
-  return text;
+  if (after !== null) clauses.push(`submittedDate:[${after.replaceAll("-", "")}0000 TO 209912312359]`);
+  return clauses.join(" AND ");
 }
 
 export function arxivUrl(req: SearchRequest): string {
@@ -41,9 +40,12 @@ const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"'
 
 function decode(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
-    if (name.startsWith("#x")) return String.fromCodePoint(Number.parseInt(name.slice(2), 16));
-    if (name.startsWith("#")) return String.fromCodePoint(Number(name.slice(1)));
-    return ENTITIES[name.toLowerCase()] ?? whole;
+    const entity = name.toLowerCase();
+    if (entity.startsWith("#")) {
+      const cp = entity.startsWith("#x") ? Number.parseInt(entity.slice(2), 16) : Number(entity.slice(1));
+      return cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : whole;
+    }
+    return ENTITIES[entity] ?? whole;
   });
 }
 

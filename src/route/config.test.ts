@@ -17,6 +17,16 @@ describe("parseExecConfig", () => {
   test.each(["abc", "0", "-5", "1.5"])("rejects %p", (value) => {
     expect(parseExecConfig({ SEARCH_ROUTER_HEDGE_MS: value }).ok).toBe(false);
   });
+
+  test.each([
+    ["SEARCH_ROUTER_HEDGE_MS", 2_147_483_647],
+    ["SEARCH_ROUTER_CALL_TIMEOUT_MS", 715_826_215],
+    ["SEARCH_ROUTER_DEADLINE_MS", 2_147_478_647],
+  ] as const)("%s stays within the timer range, including CLI overhead", (name, max) => {
+    expect(parseExecConfig({ [name]: String(max) }).ok).toBe(true);
+    expect(parseExecConfig({ [name]: String(max + 1) })).toMatchObject({ ok: false, error: expect.stringContaining(name) });
+    expect(parseExecConfig({ [name]: "3000000000" }).ok).toBe(false);
+  });
 });
 
 describe("parsePaid", () => {
